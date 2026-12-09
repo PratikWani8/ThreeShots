@@ -27,7 +27,9 @@ export function MetricCard({
         <span>{label}</span>
         {icon && <span className="text-[#8D96A5]">{icon}</span>}
       </div>
-      <div className={`mt-2 text-2xl font-semibold tracking-tight ${valueColors[tone]}`}>{value}</div>
+      <div className={`mt-2 text-2xl font-semibold tracking-tight ${valueColors[tone]}`}>
+        {value}
+      </div>
       {subtext && <div className="mt-1 text-xs text-[#8D96A5]">{subtext}</div>}
     </div>
   );
