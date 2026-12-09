@@ -59,20 +59,23 @@ router.get('/reports', async (req: EventScopedRequest, res: Response, next: Next
   }
 });
 
-router.post('/reports/generate', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    await logActivity({
-      eventId: req.eventDoc!._id,
-      userId: req.user!.id,
-      actor: req.user!.name,
-      action: 'REPORT_GENERATED',
-      details: 'Generated comprehensive event verification report.',
-    });
-    res.json({ generatedAt: new Date().toISOString(), eventId: req.eventDoc!._id });
-  } catch (err) {
-    next(err);
+router.post(
+  '/reports/generate',
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      await logActivity({
+        eventId: req.eventDoc!._id,
+        userId: req.user!.id,
+        actor: req.user!.name,
+        action: 'REPORT_GENERATED',
+        details: 'Generated comprehensive event verification report.',
+      });
+      res.json({ generatedAt: new Date().toISOString(), eventId: req.eventDoc!._id });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 router.post('/post-event', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
   try {
@@ -100,7 +103,9 @@ router.post('/post-event', async (req: EventScopedRequest, res: Response, next: 
     }
 
     if (data.delaysNotes.trim()) {
-      recommendations.push('Add 15-30 minute transition buffers between critical stage/vendor handoffs.');
+      recommendations.push(
+        'Add 15-30 minute transition buffers between critical stage/vendor handoffs.'
+      );
     }
 
     event.status = 'completed';
