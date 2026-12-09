@@ -12,7 +12,8 @@ export type EventCategory =
   | 'Custom event';
 
 export type EventStatus = 'draft' | 'planning' | 'planned' | 'active' | 'completed';
-export type VerificationStatus = 'unverified' | 'in_progress' | 'verified' | 'requires_manual_review';
+export type VerificationStatus =
+  'unverified' | 'in_progress' | 'verified' | 'requires_manual_review';
 
 export interface IVenueLayoutElement {
   id: string;
@@ -154,11 +155,52 @@ const eventSchema = new Schema<IEvent>(
         type: [venueElementSchema],
         default: [
           { id: 'el-stage', type: 'stage', label: 'Main Stage', x: 15, y: 3, width: 8, depth: 4 },
-          { id: 'el-seating', type: 'seating', label: 'Primary Seating', x: 15, y: 10, width: 14, depth: 7, capacity: 150 },
-          { id: 'el-entrance', type: 'entrance', label: 'Main Entrance', x: 15, y: 19, width: 4, depth: 1.5 },
-          { id: 'el-exit-em', type: 'emergency_exit', label: 'Emergency Exit A', x: 1, y: 10, width: 2, depth: 2 },
-          { id: 'el-food', type: 'food_counter', label: 'Catering Counter', x: 26, y: 10, width: 3, depth: 6 },
-          { id: 'el-equip', type: 'equipment', label: 'AV Control Desk', x: 5, y: 15, width: 3, depth: 2 },
+          {
+            id: 'el-seating',
+            type: 'seating',
+            label: 'Primary Seating',
+            x: 15,
+            y: 10,
+            width: 14,
+            depth: 7,
+            capacity: 150,
+          },
+          {
+            id: 'el-entrance',
+            type: 'entrance',
+            label: 'Main Entrance',
+            x: 15,
+            y: 19,
+            width: 4,
+            depth: 1.5,
+          },
+          {
+            id: 'el-exit-em',
+            type: 'emergency_exit',
+            label: 'Emergency Exit A',
+            x: 1,
+            y: 10,
+            width: 2,
+            depth: 2,
+          },
+          {
+            id: 'el-food',
+            type: 'food_counter',
+            label: 'Catering Counter',
+            x: 26,
+            y: 10,
+            width: 3,
+            depth: 6,
+          },
+          {
+            id: 'el-equip',
+            type: 'equipment',
+            label: 'AV Control Desk',
+            x: 5,
+            y: 15,
+            width: 3,
+            depth: 2,
+          },
         ],
       },
     },
