@@ -5,6 +5,7 @@ import { apiRequest } from '../../services/api';
 import { EventItem, ScheduleDoc, TaskItem } from '../../types';
 import { StatusBadge, getVerificationTone } from '../../components/ui/StatusBadge';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Modal } from '../../components/ui/Modal';
 import { exportRowsToCsv, formatDateShort } from '../../utils/format';
 import { useDebounce } from '../../hooks/useDebounce';
 
@@ -116,7 +117,10 @@ export function TasksTab({ event }: { event: EventItem }) {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#8D96A5]" aria-hidden="true" />
+            <Search
+              className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#8D96A5]"
+              aria-hidden="true"
+            />
             <input
               type="search"
               aria-label="Search tasks"
@@ -186,13 +190,27 @@ export function TasksTab({ event }: { event: EventItem }) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
               <tr>
-                <th scope="col" className="px-4 py-2.5">ID</th>
-                <th scope="col" className="px-4 py-2.5">Task</th>
-                <th scope="col" className="px-4 py-2.5">Priority</th>
-                <th scope="col" className="px-4 py-2.5">Owner</th>
-                <th scope="col" className="px-4 py-2.5">Dependencies</th>
-                <th scope="col" className="px-4 py-2.5">Deadline</th>
-                <th scope="col" className="px-4 py-2.5">Status</th>
+                <th scope="col" className="px-4 py-2.5">
+                  ID
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Task
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Priority
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Owner
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Dependencies
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Deadline
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Status
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252A32]">
@@ -201,7 +219,9 @@ export function TasksTab({ event }: { event: EventItem }) {
                   <td className="px-4 py-3 font-mono text-[#8D96A5]">{t.externalId}</td>
                   <td className="px-4 py-3">
                     <div className="font-medium text-[#F5F5F5]">{t.title}</div>
-                    {t.description && <div className="mt-0.5 text-[11px] text-[#9299A4]">{t.description}</div>}
+                    {t.description && (
+                      <div className="mt-0.5 text-[11px] text-[#9299A4]">{t.description}</div>
+                    )}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge label={t.priority} tone={getVerificationTone(t.priority)} />
@@ -210,7 +230,9 @@ export function TasksTab({ event }: { event: EventItem }) {
                   <td className="px-4 py-3 font-mono text-[11px] text-[#8D96A5]">
                     {t.dependencies.length > 0 ? t.dependencies.join(', ') : '—'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[#9299A4]">{formatDateShort(t.deadline)}</td>
+                  <td className="px-4 py-3 font-mono text-[#9299A4]">
+                    {formatDateShort(t.deadline)}
+                  </td>
                   <td className="px-4 py-3">
                     <select
                       aria-label={`Status for ${t.title}`}
@@ -240,7 +262,8 @@ export function TasksTab({ event }: { event: EventItem }) {
       {checklist.length > 0 && (
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
           <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
-            Workhorse Actionable Checklist ({checklist.filter((c) => c.completed).length}/{checklist.length} done)
+            Workhorse Actionable Checklist ({checklist.filter((c) => c.completed).length}/
+            {checklist.length} done)
           </h3>
           <ul className="space-y-2 text-xs">
             {checklist.map((item) => (
@@ -257,7 +280,9 @@ export function TasksTab({ event }: { event: EventItem }) {
                     }
                     className="h-3.5 w-3.5 rounded border-[#252A32]"
                   />
-                  <span className={item.completed ? 'line-through text-[#8D96A5]' : 'text-[#F5F5F5]'}>
+                  <span
+                    className={item.completed ? 'line-through text-[#8D96A5]' : 'text-[#F5F5F5]'}
+                  >
                     {item.action}
                   </span>
                 </label>
@@ -271,85 +296,78 @@ export function TasksTab({ event }: { event: EventItem }) {
         </div>
       )}
 
-      {showAdd && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-task-title"
+      <Modal open={showAdd} onClose={() => setShowAdd(false)} labelledBy="add-task-title">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createMutation.mutate();
+          }}
+          className="space-y-3"
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              createMutation.mutate();
-            }}
-            className="w-full max-w-md space-y-3 rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs"
-          >
-            <h3 id="add-task-title" className="text-sm font-semibold">
-              Add Operational Task
-            </h3>
+          <h3 id="add-task-title" className="text-sm font-semibold">
+            Add Operational Task
+          </h3>
+          <input
+            aria-label="Task title"
+            required
+            placeholder="Task title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <textarea
+            aria-label="Task description"
+            rows={2}
+            placeholder="Description & completion criteria"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              aria-label="Task priority"
+              value={priority}
+              onChange={(e) => setPriority(e.target.value as typeof priority)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+            >
+              <option value="critical">critical</option>
+              <option value="high">high</option>
+              <option value="medium">medium</option>
+              <option value="low">low</option>
+            </select>
             <input
-              aria-label="Task title"
-              required
-              placeholder="Task title"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              aria-label="Task deadline"
+              type="date"
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
             />
-            <textarea
-              aria-label="Task description"
-              rows={2}
-              placeholder="Description & completion criteria"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                aria-label="Task priority"
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as typeof priority)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-              >
-                <option value="critical">critical</option>
-                <option value="high">high</option>
-                <option value="medium">medium</option>
-                <option value="low">low</option>
-              </select>
-              <input
-                aria-label="Task deadline"
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-              />
-            </div>
-            <input
-              aria-label="Assigned role"
-              placeholder="Assigned role"
-              value={assignedRole}
-              onChange={(e) => setAssignedRole(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={createMutation.isPending}
-                className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
-              >
-                Create Task
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+          </div>
+          <input
+            aria-label="Assigned role"
+            placeholder="Assigned role"
+            value={assignedRole}
+            onChange={(e) => setAssignedRole(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+            >
+              Create Task
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
