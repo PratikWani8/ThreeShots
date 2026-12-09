@@ -52,7 +52,12 @@ const riskSchema = new Schema<IRisk>(
     description: { type: String, required: true },
     probability: { type: Number, required: true, min: 1, max: 5, default: 3 },
     impact: { type: Number, required: true, min: 1, max: 5, default: 3 },
-    severity: { type: String, enum: ['low', 'medium', 'high', 'critical'], default: 'medium', index: true },
+    severity: {
+      type: String,
+      enum: ['low', 'medium', 'high', 'critical'],
+      default: 'medium',
+      index: true,
+    },
     affectedTasks: { type: [String], default: [] },
     mitigation: { type: String, default: '' },
     contingencyAction: { type: String, default: '' },
@@ -62,7 +67,12 @@ const riskSchema = new Schema<IRisk>(
       default: 'devils_advocate',
     },
     isAssumption: { type: Boolean, default: true },
-    status: { type: String, enum: ['open', 'mitigated', 'accepted', 'resolved'], default: 'open', index: true },
+    status: {
+      type: String,
+      enum: ['open', 'mitigated', 'accepted', 'resolved'],
+      default: 'open',
+      index: true,
+    },
   },
   { timestamps: true }
 );
