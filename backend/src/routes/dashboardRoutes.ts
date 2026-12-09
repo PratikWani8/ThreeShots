@@ -21,7 +21,10 @@ router.get('/overview', async (req: AuthenticatedRequest, res: Response, next: N
     const eventIds = events.map((e) => e._id);
 
     const [pendingTasksCount, budgets, recentExecutions] = await Promise.all([
-      Task.countDocuments({ eventId: { $in: eventIds }, status: { $in: ['pending', 'in_progress'] } }),
+      Task.countDocuments({
+        eventId: { $in: eventIds },
+        status: { $in: ['pending', 'in_progress'] },
+      }),
       Budget.find({ eventId: { $in: eventIds } })
         .select('allocatedBudget actualExpenses')
         .lean(),
@@ -34,7 +37,9 @@ router.get('/overview', async (req: AuthenticatedRequest, res: Response, next: N
 
     const totalEvents = events.length;
     const completedEvents = events.filter((e) => e.status === 'completed').length;
-    const upcomingEvents = events.filter((e) => e.status !== 'completed' && new Date(e.date) >= now).length;
+    const upcomingEvents = events.filter(
+      (e) => e.status !== 'completed' && new Date(e.date) >= now
+    ).length;
 
     const totalAllocated = budgets.reduce((s, b) => s + (b.allocatedBudget || 0), 0);
     const totalBudgetPool = events.reduce((s, e) => s + (e.budget || 0), 0);
