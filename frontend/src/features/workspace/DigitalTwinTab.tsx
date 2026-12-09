@@ -61,11 +61,7 @@ function Venue3DScene({
           >
             <mesh>
               <boxGeometry args={[el.width, height, el.depth]} />
-              <meshStandardMaterial
-                color={color}
-                opacity={isSelected ? 1 : 0.78}
-                transparent
-              />
+              <meshStandardMaterial color={color} opacity={isSelected ? 1 : 0.78} transparent />
             </mesh>
             <Text
               position={[0, height / 2 + 0.4, 0]}
@@ -90,9 +86,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
   const [viewMode, setViewMode] = useState<'3d' | '2d'>('3d');
   const [widthMeters, setWidthMeters] = useState(event.venueLayout?.widthMeters || 30);
   const [depthMeters, setDepthMeters] = useState(event.venueLayout?.depthMeters || 20);
-  const [elements, setElements] = useState<VenueLayoutElement[]>(
-    event.venueLayout?.elements || []
-  );
+  const [elements, setElements] = useState<VenueLayoutElement[]>(event.venueLayout?.elements || []);
   const [selectedId, setSelectedId] = useState<string | null>(
     event.venueLayout?.elements?.[0]?.id || null
   );
@@ -119,7 +113,8 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
 
     const emergencyExits = elements.filter((e) => e.type === 'emergency_exit').length;
     const entrances = elements.filter((e) => e.type === 'entrance').length;
-    const areaPerGuest = event.guestCount > 0 ? Math.round((floorArea / event.guestCount) * 10) / 10 : floorArea;
+    const areaPerGuest =
+      event.guestCount > 0 ? Math.round((floorArea / event.guestCount) * 10) / 10 : floorArea;
 
     const warnings: string[] = [];
     if (totalSeatingCapacity < event.guestCount) {
@@ -184,7 +179,8 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             <StatusBadge label="Planning Simulation Estimate" tone="neutral" />
           </div>
           <p className="mt-0.5 text-[11px] text-[#9299A4]">
-            Spatial preview &amp; rough capacity/clearance estimation (not a certified engineering or crowd-safety model).
+            Spatial preview &amp; rough capacity/clearance estimation (not a certified engineering
+            or crowd-safety model).
           </p>
         </div>
 
@@ -239,7 +235,9 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
         </div>
         <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
           <div className="text-[#8D96A5]">Est. Density</div>
-          <div className="mt-1 font-mono text-sm font-semibold">{analysis.areaPerGuest} m²/guest</div>
+          <div className="mt-1 font-mono text-sm font-semibold">
+            {analysis.areaPerGuest} m²/guest
+          </div>
         </div>
         <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
           <div className="text-[#8D96A5]">Pathway Checks</div>
@@ -265,7 +263,15 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
 
       <div className="grid gap-4 lg:grid-cols-3">
         {/* Viewport (3D or 2D fallback) */}
-        <div className="h-[420px] overflow-hidden rounded-md border border-[#252A32] bg-[#08090B] lg:col-span-2">
+        <div
+          className="h-[420px] overflow-hidden rounded-md border border-[#252A32] bg-[#08090B] lg:col-span-2"
+          role="region"
+          aria-label={`Venue layout viewport in ${viewMode.toUpperCase()} mode`}
+        >
+          <p className="sr-only">
+            Venue footprint {widthMeters} by {depthMeters} meters with {elements.length} placed
+            elements: {elements.map((el) => `${el.label} at ${el.x}m, ${el.y}m`).join('; ')}.
+          </p>
           {viewMode === '3d' ? (
             <Venue3DScene
               widthMeters={widthMeters}
@@ -277,14 +283,24 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
           ) : (
             <div className="relative h-full w-full overflow-auto p-4">
               <svg
+                aria-label={`2D venue floor plan (${widthMeters}m by ${depthMeters}m)`}
                 viewBox={`0 0 ${widthMeters} ${depthMeters}`}
                 className="h-full w-full rounded border border-[#252A32] bg-[#13161B]"
               >
                 {elements.map((el) => (
                   <g
                     key={el.id}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Select ${el.label} (${el.type.replace('_', ' ')})`}
                     onClick={() => setSelectedId(el.id)}
-                    className="cursor-pointer"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedId(el.id);
+                      }
+                    }}
+                    className="cursor-pointer focus:outline-none"
                   >
                     <rect
                       x={el.x - el.width / 2}
@@ -319,7 +335,15 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             <div className="mb-2 font-semibold text-[#F5F5F5]">Add Venue Element</div>
             <div className="flex flex-wrap gap-1.5">
               {(
-                ['stage', 'seating', 'entrance', 'exit', 'emergency_exit', 'food_counter', 'equipment'] as const
+                [
+                  'stage',
+                  'seating',
+                  'entrance',
+                  'exit',
+                  'emergency_exit',
+                  'food_counter',
+                  'equipment',
+                ] as const
               ).map((t) => (
                 <button
                   key={t}
