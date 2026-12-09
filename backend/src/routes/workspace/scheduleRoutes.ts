@@ -1,7 +1,7 @@
 import { Router, Response, NextFunction } from 'express';
 import { EventScopedRequest } from '../../middleware/eventOwnership.js';
 import { Schedule } from '../../models/Schedule.js';
-import { scheduleUpdateSchema } from '../../validators/schemas.js';
+import { checklistToggleSchema, scheduleUpdateSchema } from '../../validators/schemas.js';
 import { validateSchedule } from '../../orchestration/deterministicValidator.js';
 import { emitEventUpdate } from '../../sockets/socketServer.js';
 import { logActivity } from '../../utils/activityLogger.js';
@@ -43,7 +43,7 @@ router.patch('/schedule', async (req: EventScopedRequest, res: Response, next: N
         isValid: conflicts.length === 0,
         lastValidatedAt: new Date(),
       },
-      { upsert: true, new: true }
+      { upsert: true, returnDocument: 'after' }
     );
 
     if (conflicts.length > 0 && event.verificationStatus === 'verified') {
@@ -67,53 +67,63 @@ router.patch('/schedule', async (req: EventScopedRequest, res: Response, next: N
   }
 });
 
-router.patch('/checklist/:stepId', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const completed = Boolean((req.body as { completed?: boolean })?.completed);
-    const stepId = Array.isArray(req.params.stepId) ? req.params.stepId[0] : req.params.stepId;
-    const schedule = await Schedule.findOne({ eventId: req.eventDoc!._id });
-    if (!schedule) {
-      res.status(404).json({ error: 'Schedule not found' });
-      return;
-    }
+router.patch(
+  '/checklist/:stepId',
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const { completed } = checklistToggleSchema.parse(req.body);
+      const stepId = Array.isArray(req.params.stepId) ? req.params.stepId[0] : req.params.stepId;
+      if (!stepId || !/^[A-Za-z0-9_-]{1,32}$/.test(stepId)) {
+        res.status(400).json({ error: 'Invalid checklist stepId format' });
+        return;
+      }
+      const schedule = await Schedule.findOne({ eventId: req.eventDoc!._id });
+      if (!schedule) {
+        res.status(404).json({ error: 'Schedule not found' });
+        return;
+      }
 
-    const item = schedule.executionChecklist.find((c) => c.stepId === stepId);
-    if (!item) {
-      res.status(404).json({ error: 'Checklist step not found' });
-      return;
-    }
+      const item = schedule.executionChecklist.find((c) => c.stepId === stepId);
+      if (!item) {
+        res.status(404).json({ error: 'Checklist step not found' });
+        return;
+      }
 
-    item.completed = completed;
-    await schedule.save();
-    res.json({ checklist: schedule.executionChecklist });
-  } catch (err) {
-    next(err);
+      item.completed = completed;
+      await schedule.save();
+      res.json({ checklist: schedule.executionChecklist });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
-router.post('/schedule/validate', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const event = req.eventDoc!;
-    const schedule = await Schedule.findOne({ eventId: event._id });
-    if (!schedule) {
-      res.status(404).json({ error: 'Schedule not found' });
-      return;
+router.post(
+  '/schedule/validate',
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const event = req.eventDoc!;
+      const schedule = await Schedule.findOne({ eventId: event._id });
+      if (!schedule) {
+        res.status(404).json({ error: 'Schedule not found' });
+        return;
+      }
+
+      const conflicts = validateSchedule(schedule.activities, event.startTime, event.endTime);
+      schedule.conflicts = conflicts;
+      schedule.isValid = conflicts.length === 0;
+      schedule.lastValidatedAt = new Date();
+      await schedule.save();
+
+      res.json({
+        isValid: schedule.isValid,
+        conflicts,
+        lastValidatedAt: schedule.lastValidatedAt,
+      });
+    } catch (err) {
+      next(err);
     }
-
-    const conflicts = validateSchedule(schedule.activities, event.startTime, event.endTime);
-    schedule.conflicts = conflicts;
-    schedule.isValid = conflicts.length === 0;
-    schedule.lastValidatedAt = new Date();
-    await schedule.save();
-
-    res.json({
-      isValid: schedule.isValid,
-      conflicts,
-      lastValidatedAt: schedule.lastValidatedAt,
-    });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 export default router;
