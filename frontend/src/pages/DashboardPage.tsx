@@ -106,7 +106,10 @@ export function DashboardPage() {
         {overviewQuery.isLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div key={i} className="h-24 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]" />
+              <div
+                key={i}
+                className="h-24 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]"
+              />
             ))}
           </div>
         ) : overviewQuery.isError ? (
@@ -180,13 +183,27 @@ export function DashboardPage() {
                     <table className="w-full text-left text-xs">
                       <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase tracking-wider text-[#8D96A5]">
                         <tr>
-                          <th className="px-4 py-2.5 font-medium">Event</th>
-                          <th className="px-4 py-2.5 font-medium">Category</th>
-                          <th className="px-4 py-2.5 font-medium">Date</th>
-                          <th className="px-4 py-2.5 font-medium">Guests</th>
-                          <th className="px-4 py-2.5 font-medium">Budget</th>
-                          <th className="px-4 py-2.5 font-medium">Verification</th>
-                          <th className="px-4 py-2.5 font-medium text-right">Action</th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Event
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Category
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Date
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Guests
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Budget
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium">
+                            Verification
+                          </th>
+                          <th scope="col" className="px-4 py-2.5 font-medium text-right">
+                            Action
+                          </th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#252A32]">
@@ -247,7 +264,9 @@ export function DashboardPage() {
                         >
                           <div className="min-w-0">
                             <div className="truncate font-medium text-[#F5F5F5]">{t.title}</div>
-                            <div className="mt-0.5 text-[11px] text-[#8D96A5]">{t.assignedRole}</div>
+                            <div className="mt-0.5 text-[11px] text-[#8D96A5]">
+                              {t.assignedRole}
+                            </div>
                           </div>
                           <span className="shrink-0 font-mono text-[11px] text-[#E6B85C]">
                             {formatDateShort(t.deadline)}
@@ -305,7 +324,9 @@ export function DashboardPage() {
                     <ul className="space-y-2.5">
                       {activityQuery.data.activity.slice(0, 6).map((act) => (
                         <li key={act._id} className="border-l-2 border-[#252A32] pl-3 text-xs">
-                          <div className="font-medium text-[#F5F5F5]">{act.details || act.action}</div>
+                          <div className="font-medium text-[#F5F5F5]">
+                            {act.details || act.action}
+                          </div>
                           <div className="mt-0.5 text-[11px] text-[#8D96A5]">
                             {act.actor} · {formatDateTimeShort(act.timestamp)}
                           </div>
