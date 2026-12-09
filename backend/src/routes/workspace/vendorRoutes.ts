@@ -8,7 +8,9 @@ const router = Router({ mergeParams: true });
 
 router.get('/vendors', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
   try {
-    const vendors = await Vendor.find({ eventId: req.eventDoc!._id }).sort({ createdAt: -1 }).lean();
+    const vendors = await Vendor.find({ eventId: req.eventDoc!._id })
+      .sort({ createdAt: -1 })
+      .lean();
     res.json({ vendors });
   } catch (err) {
     next(err);
@@ -38,7 +40,7 @@ router.patch(
       const vendor = await Vendor.findOneAndUpdate(
         { _id: req.params.vendorId, eventId: req.eventDoc!._id },
         data,
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!vendor) {
         res.status(404).json({ error: 'Vendor not found' });
@@ -56,7 +58,10 @@ router.delete(
   validateObjectIdParam('vendorId'),
   async (req: EventScopedRequest, res: Response, next: NextFunction) => {
     try {
-      const result = await Vendor.deleteOne({ _id: req.params.vendorId, eventId: req.eventDoc!._id });
+      const result = await Vendor.deleteOne({
+        _id: req.params.vendorId,
+        eventId: req.eventDoc!._id,
+      });
       if (result.deletedCount === 0) {
         res.status(404).json({ error: 'Vendor not found' });
         return;
