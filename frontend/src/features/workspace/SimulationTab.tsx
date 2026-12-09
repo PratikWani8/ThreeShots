@@ -17,12 +17,15 @@ export function SimulationTab({ event }: { event: EventItem }) {
   const [location, setLocation] = useState(event.location);
   const [isOutdoor, setIsOutdoor] = useState(event.isOutdoor);
   const [cateringNotes, setCateringNotes] = useState(event.requirements?.catering || '');
-  const [resourceNotes, setResourceNotes] = useState((event.requirements?.equipment || []).join(', '));
+  const [resourceNotes, setResourceNotes] = useState(
+    (event.requirements?.equipment || []).join(', ')
+  );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const simsQuery = useQuery({
     queryKey: ['event', event._id, 'simulations'],
-    queryFn: () => apiRequest<{ simulations: SimulationItem[] }>(`/api/events/${event._id}/simulations`),
+    queryFn: () =>
+      apiRequest<{ simulations: SimulationItem[] }>(`/api/events/${event._id}/simulations`),
   });
 
   const runSimMutation = useMutation({
@@ -56,7 +59,8 @@ export function SimulationTab({ event }: { event: EventItem }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['event', event._id] });
     },
-    onError: (err) => setErrorMsg(err instanceof ApiError ? err.message : 'Failed to apply simulation'),
+    onError: (err) =>
+      setErrorMsg(err instanceof ApiError ? err.message : 'Failed to apply simulation'),
   });
 
   const simulations = simsQuery.data?.simulations || [];
@@ -85,7 +89,8 @@ export function SimulationTab({ event }: { event: EventItem }) {
               What-If Simulation Lab
             </div>
             <p className="mt-0.5 text-[#9299A4]">
-              Test constraint changes in isolation. Your live event remains untouched unless you click Approve &amp; Apply.
+              Test constraint changes in isolation. Your live event remains untouched unless you
+              click Approve &amp; Apply.
             </p>
           </div>
           <div className="flex gap-2">
@@ -143,7 +148,8 @@ export function SimulationTab({ event }: { event: EventItem }) {
           </div>
           <div>
             <label htmlFor="sim-budget" className="mb-1 block text-[#9299A4]">
-              Simulated Budget ({event.currency}, Orig: {formatCurrency(event.budget, event.currency)})
+              Simulated Budget ({event.currency}, Orig:{' '}
+              {formatCurrency(event.budget, event.currency)})
             </label>
             <input
               id="sim-budget"
@@ -213,7 +219,11 @@ export function SimulationTab({ event }: { event: EventItem }) {
 
         <div className="flex items-center justify-between">
           <label className="flex items-center gap-2 text-[#9299A4]">
-            <input type="checkbox" checked={isOutdoor} onChange={(e) => setIsOutdoor(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={isOutdoor}
+              onChange={(e) => setIsOutdoor(e.target.checked)}
+            />
             Outdoor location
           </label>
           <button
@@ -238,7 +248,10 @@ export function SimulationTab({ event }: { event: EventItem }) {
           </div>
         ) : (
           simulations.map((sim) => (
-            <div key={sim._id} className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs">
+            <div
+              key={sim._id}
+              className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs"
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
@@ -278,7 +291,10 @@ export function SimulationTab({ event }: { event: EventItem }) {
                     <div className="text-[#8D96A5]">Guest Change</div>
                     <div className="mt-1 font-mono text-[#F5F5F5]">
                       {sim.originalConstraints.guestCount} → {sim.modifiedConstraints.guestCount} (
-                      {sim.comparison.guestDelta >= 0 ? `+${sim.comparison.guestDelta}` : sim.comparison.guestDelta})
+                      {sim.comparison.guestDelta >= 0
+                        ? `+${sim.comparison.guestDelta}`
+                        : sim.comparison.guestDelta}
+                      )
                     </div>
                   </div>
                   <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
