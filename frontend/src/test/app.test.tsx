@@ -120,8 +120,11 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
       expect(screen.getByText('Dashboard Route')).toBeInTheDocument();
     });
     expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining('/api/auth/login'),
-      expect.objectContaining({ method: 'POST' })
+      expect.stringContaining('/api/auth/demo-login'),
+      expect.objectContaining({
+        method: 'POST',
+        body: JSON.stringify({ role: 'organizer' }),
+      })
     );
   });
 
@@ -162,7 +165,13 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
       if (url.includes('/api/auth/me')) {
         return new Response(
           JSON.stringify({
-            user: { id: 'u1', name: 'Organizer', email: 'o@example.com', role: 'organizer', isDemo: false },
+            user: {
+              id: 'u1',
+              name: 'Organizer',
+              email: 'o@example.com',
+              role: 'organizer',
+              isDemo: false,
+            },
           }),
           { status: 200 }
         );
@@ -235,7 +244,13 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
               activities: [],
               conflicts: [],
               executionChecklist: [
-                { stepId: 'C1', taskRef: 'T1', action: 'Inspect fire exits', ownerRole: 'Safety Lead', completed: false },
+                {
+                  stepId: 'C1',
+                  taskRef: 'T1',
+                  action: 'Inspect fire exits',
+                  ownerRole: 'Safety Lead',
+                  completed: false,
+                },
               ],
               isValid: true,
               lastValidatedAt: '2026-12-01T00:00:00Z',
