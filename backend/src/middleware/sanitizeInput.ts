@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 function stripUnsafeKeys(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(stripUnsafeKeys);
@@ -7,7 +9,7 @@ function stripUnsafeKeys(value: unknown): unknown {
   if (value !== null && typeof value === 'object') {
     const clean: Record<string, unknown> = {};
     for (const [key, val] of Object.entries(value as Record<string, unknown>)) {
-      if (key.startsWith('$') || key.includes('.')) {
+      if (key.startsWith('$') || key.includes('.') || FORBIDDEN_KEYS.has(key)) {
         continue;
       }
       clean[key] = stripUnsafeKeys(val);
@@ -26,6 +28,8 @@ export function sanitizeInput(req: Request, _res: Response, next: NextFunction):
     for (const key of Object.keys(req.query)) {
       if (!(key in sanitizedQuery)) {
         delete req.query[key];
+      } else {
+        (req.query as Record<string, unknown>)[key] = sanitizedQuery[key];
       }
     }
   }
