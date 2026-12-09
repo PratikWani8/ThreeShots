@@ -47,7 +47,7 @@ router.patch(
           ...data,
           ...(data.deadline ? { deadline: new Date(data.deadline) } : {}),
         },
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!task) {
         res.status(404).json({ error: 'Task not found' });
