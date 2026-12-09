@@ -57,7 +57,9 @@ export function AdminDashboardPage() {
   const data = adminQuery.data;
 
   return (
-    <AppLayout breadcrumbs={[{ label: 'Operations', to: '/dashboard' }, { label: 'Admin Console' }]}>
+    <AppLayout
+      breadcrumbs={[{ label: 'Operations', to: '/dashboard' }, { label: 'Admin Console' }]}
+    >
       <div className="space-y-6">
         <div className="border-b border-[#252A32] pb-4">
           <h1 className="text-xl font-semibold tracking-tight">Platform Administration</h1>
@@ -66,10 +68,28 @@ export function AdminDashboardPage() {
           </p>
         </div>
 
+        {roleMutation.isError && (
+          <div
+            role="alert"
+            className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]"
+          >
+            Failed to update user role.
+          </div>
+        )}
+
         {adminQuery.isLoading ? (
-          <div className="h-40 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]" />
+          <div
+            role="status"
+            aria-live="polite"
+            className="h-40 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]"
+          >
+            <span className="sr-only">Loading administrative analytics...</span>
+          </div>
         ) : adminQuery.isError ? (
-          <div className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-4 text-xs text-[#EF7777]">
+          <div
+            role="alert"
+            className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-4 text-xs text-[#EF7777]"
+          >
             Failed to load administrative analytics.
           </div>
         ) : (
@@ -113,9 +133,22 @@ export function AdminDashboardPage() {
                     Agent Execution Breakdown
                   </h2>
                   {data.agentBreakdown.length === 0 ? (
-                    <p className="py-12 text-center text-xs text-[#8D96A5]">No agent executions yet.</p>
+                    <p className="py-12 text-center text-xs text-[#8D96A5]">
+                      No agent executions yet.
+                    </p>
                   ) : (
-                    <div className="h-64">
+                    <div
+                      className="h-64"
+                      role="region"
+                      aria-label="Agent execution breakdown chart"
+                    >
+                      <p className="sr-only">
+                        {data.agentBreakdown
+                          .map(
+                            (b) => `${b._id}: ${b.totalRuns} total runs, ${b.failedCount} failed`
+                          )
+                          .join('; ')}
+                      </p>
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart
                           data={data.agentBreakdown.map((b) => ({
@@ -136,8 +169,18 @@ export function AdminDashboardPage() {
                               color: '#F5F5F5',
                             }}
                           />
-                          <Bar dataKey="runs" name="Total Runs" fill="#8AA4FF" radius={[3, 3, 0, 0]} />
-                          <Bar dataKey="failed" name="Failed" fill="#EF7777" radius={[3, 3, 0, 0]} />
+                          <Bar
+                            dataKey="runs"
+                            name="Total Runs"
+                            fill="#8AA4FF"
+                            radius={[3, 3, 0, 0]}
+                          />
+                          <Bar
+                            dataKey="failed"
+                            name="Failed"
+                            fill="#EF7777"
+                            radius={[3, 3, 0, 0]}
+                          />
                         </BarChart>
                       </ResponsiveContainer>
                     </div>
@@ -156,7 +199,8 @@ export function AdminDashboardPage() {
                     {data.recentActivity.map((act) => (
                       <div key={act._id} className="border-l-2 border-[#252A32] pl-3 text-xs">
                         <div className="font-medium text-[#F5F5F5]">
-                          {act.action} <span className="font-normal text-[#9299A4]">— {act.details}</span>
+                          {act.action}{' '}
+                          <span className="font-normal text-[#9299A4]">— {act.details}</span>
                         </div>
                         <div className="mt-0.5 text-[11px] text-[#8D96A5]">
                           {act.actor} · {formatDateTimeShort(act.timestamp)}
@@ -176,11 +220,21 @@ export function AdminDashboardPage() {
                   <table className="w-full text-left text-xs">
                     <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase tracking-wider text-[#8D96A5]">
                       <tr>
-                        <th className="px-4 py-2.5">Name</th>
-                        <th className="px-4 py-2.5">Email</th>
-                        <th className="px-4 py-2.5">Type</th>
-                        <th className="px-4 py-2.5">Joined</th>
-                        <th className="px-4 py-2.5">Role</th>
+                        <th scope="col" className="px-4 py-2.5">
+                          Name
+                        </th>
+                        <th scope="col" className="px-4 py-2.5">
+                          Email
+                        </th>
+                        <th scope="col" className="px-4 py-2.5">
+                          Type
+                        </th>
+                        <th scope="col" className="px-4 py-2.5">
+                          Joined
+                        </th>
+                        <th scope="col" className="px-4 py-2.5">
+                          Role
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#252A32]">
@@ -189,9 +243,14 @@ export function AdminDashboardPage() {
                           <td className="px-4 py-3 font-medium text-[#F5F5F5]">{u.name}</td>
                           <td className="px-4 py-3 text-[#9299A4]">{u.email}</td>
                           <td className="px-4 py-3">
-                            <StatusBadge label={u.isDemo ? 'Demo' : 'Standard'} tone={u.isDemo ? 'warning' : 'neutral'} />
+                            <StatusBadge
+                              label={u.isDemo ? 'Demo' : 'Standard'}
+                              tone={u.isDemo ? 'warning' : 'neutral'}
+                            />
                           </td>
-                          <td className="px-4 py-3 text-[#9299A4]">{formatDateShort(u.createdAt)}</td>
+                          <td className="px-4 py-3 text-[#9299A4]">
+                            {formatDateShort(u.createdAt)}
+                          </td>
                           <td className="px-4 py-3">
                             <select
                               aria-label={`Role for ${u.name}`}
