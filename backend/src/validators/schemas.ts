@@ -12,7 +12,17 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-export const createEventSchema = z.object({
+export const demoLoginSchema = z.object({
+  role: z.enum(['admin', 'organizer']),
+});
+
+function isEndTimeAfterStartTime(startTime: string, endTime: string): boolean {
+  const [sh, sm] = startTime.split(':').map(Number);
+  const [eh, em] = endTime.split(':').map(Number);
+  return eh * 60 + em > sh * 60 + sm;
+}
+
+const baseEventSchema = z.object({
   name: z.string().trim().min(2).max(180),
   category: z.enum([
     'College festival',
@@ -46,10 +56,15 @@ export const createEventSchema = z.object({
       budgetPriorities: z.array(z.string()).default([]),
       emergencyReservePercent: z.coerce.number().min(0).max(50).default(10),
     })
-    .default({}),
+    .prefault({}),
 });
 
-export const updateEventSchema = createEventSchema.partial().extend({
+export const createEventSchema = baseEventSchema.refine(
+  (d) => isEndTimeAfterStartTime(d.startTime, d.endTime),
+  { message: 'End time must be after start time', path: ['endTime'] }
+);
+
+export const updateEventSchema = baseEventSchema.partial().extend({
   status: z.enum(['draft', 'planning', 'planned', 'active', 'completed']).optional(),
   venueLayout: z
     .object({
@@ -58,7 +73,15 @@ export const updateEventSchema = createEventSchema.partial().extend({
       elements: z.array(
         z.object({
           id: z.string(),
-          type: z.enum(['stage', 'seating', 'entrance', 'exit', 'emergency_exit', 'food_counter', 'equipment']),
+          type: z.enum([
+            'stage',
+            'seating',
+            'entrance',
+            'exit',
+            'emergency_exit',
+            'food_counter',
+            'equipment',
+          ]),
           label: z.string().min(1).max(80),
           x: z.number(),
           y: z.number(),
@@ -100,7 +123,9 @@ export const budgetUpdateSchema = z.object({
         allocated: z.coerce.number().min(0),
         estimated: z.coerce.number().min(0),
         actual: z.coerce.number().min(0).optional().default(0),
-        priceSource: z.enum(['user_provided', 'verified_external', 'ai_estimate']).default('user_provided'),
+        priceSource: z
+          .enum(['user_provided', 'verified_external', 'ai_estimate'])
+          .default('user_provided'),
         flexible: z.boolean().default(true),
         notes: z.string().optional().default(''),
       })
@@ -112,7 +137,9 @@ export const addExpenseSchema = z.object({
   category: z.enum(BUDGET_CATEGORIES),
   title: z.string().trim().min(1).max(160),
   amount: z.coerce.number().min(0),
-  priceSource: z.enum(['user_provided', 'verified_external', 'ai_estimate']).default('user_provided'),
+  priceSource: z
+    .enum(['user_provided', 'verified_external', 'ai_estimate'])
+    .default('user_provided'),
   notes: z.string().max(500).optional(),
 });
 
@@ -173,10 +200,12 @@ export const createVendorSchema = z.object({
       email: z.string().max(120).optional().default(''),
       person: z.string().max(120).optional().default(''),
     })
-    .default({}),
+    .prefault({}),
   quotedPrice: z.coerce.number().min(0),
   currency: z.string().default('INR'),
-  availability: z.enum(['available', 'tentative', 'unavailable', 'unverified']).default('unverified'),
+  availability: z
+    .enum(['available', 'tentative', 'unavailable', 'unverified'])
+    .default('unverified'),
   selected: z.boolean().optional().default(false),
   notes: z.string().max(1000).optional().default(''),
 });
@@ -192,6 +221,22 @@ export const createGuestSchema = z.object({
 
 export const checkInSchema = z.object({
   invitationId: z.string().trim().min(4).max(120),
+});
+
+export const budgetOptimizeSchema = z.object({
+  action: z.enum(['propose', 'approve', 'reject']).default('propose'),
+  targetTotalBudget: z.coerce.number().min(0).optional(),
+});
+
+export const checklistToggleSchema = z.object({
+  completed: z.boolean(),
+});
+
+export const simulationBudgetCategorySchema = z.object({
+  category: z.enum(BUDGET_CATEGORIES),
+  allocated: z.number().min(0),
+  estimated: z.number().min(0),
+  notes: z.string().optional(),
 });
 
 export const updateUserRoleSchema = z.object({
@@ -269,19 +314,23 @@ export const workhorseOutputSchema = z.object({
         category: z.enum(BUDGET_CATEGORIES),
         allocated: z.number().min(0),
         estimated: z.number().min(0),
-        priceSource: z.enum(['user_provided', 'verified_external', 'ai_estimate']).default('ai_estimate'),
+        priceSource: z
+          .enum(['user_provided', 'verified_external', 'ai_estimate'])
+          .default('ai_estimate'),
         flexible: z.boolean().default(true),
         notes: z.string().default(''),
       })
     )
     .min(1),
-  resourceRequirements: z.array(
-    z.object({
-      resource: z.string(),
-      quantity: z.string(),
-      notes: z.string().default(''),
-    })
-  ).default([]),
+  resourceRequirements: z
+    .array(
+      z.object({
+        resource: z.string(),
+        quantity: z.string(),
+        notes: z.string().default(''),
+      })
+    )
+    .default([]),
   checklist: z
     .array(
       z.object({
