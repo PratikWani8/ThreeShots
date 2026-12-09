@@ -4,7 +4,11 @@ import { validateObjectIdParam } from '../../middleware/validateObjectId.js';
 import { Simulation } from '../../models/Simulation.js';
 import { Budget } from '../../models/Budget.js';
 import { Schedule } from '../../models/Schedule.js';
-import { simulationCreateSchema } from '../../validators/schemas.js';
+import {
+  scheduleUpdateSchema,
+  simulationBudgetCategorySchema,
+  simulationCreateSchema,
+} from '../../validators/schemas.js';
 import { validateSchedule } from '../../orchestration/deterministicValidator.js';
 import { runSimulationOrchestration } from '../../orchestration/simulationOrchestrator.js';
 import { emitEventUpdate } from '../../sockets/socketServer.js';
@@ -100,6 +104,12 @@ router.post(
         res.status(404).json({ error: 'Completed simulation not found' });
         return;
       }
+      if (sim.status !== 'completed') {
+        res.status(409).json({
+          error: `Simulation cannot be applied from status "${sim.status}". Only completed simulations can be applied once.`,
+        });
+        return;
+      }
 
       const mc = sim.modifiedConstraints;
       event.guestCount = mc.guestCount;
@@ -119,12 +129,9 @@ router.post(
       const budget = await Budget.findOne({ eventId: event._id });
       if (budget && Array.isArray(sim.generatedPlan.budgetCategories)) {
         budget.totalBudget = mc.budget;
-        const cats = sim.generatedPlan.budgetCategories as Array<{
-          category: string;
-          allocated: number;
-          estimated: number;
-          notes?: string;
-        }>;
+        const cats = simulationBudgetCategorySchema
+          .array()
+          .parse(sim.generatedPlan.budgetCategories);
         for (const c of cats) {
           const existing = budget.categories.find((ec) => ec.category === c.category);
           if (existing) {
@@ -141,24 +148,22 @@ router.post(
       }
 
       if (Array.isArray(sim.generatedPlan.schedule)) {
-        const activities = sim.generatedPlan.schedule as Array<{
-          id: string;
-          title: string;
-          description: string;
-          date: string;
-          startTime: string;
-          endTime: string;
-          durationMinutes: number;
-          assignedRole: string;
-          priority: 'critical' | 'high' | 'medium' | 'low';
-          dependencies: string[];
-          exclusiveResources: string[];
-          isPreparation: boolean;
-        }>;
-        const conflicts = validateSchedule(activities, event.startTime, event.endTime);
+        const parsedSchedule = scheduleUpdateSchema.parse({
+          activities: sim.generatedPlan.schedule,
+        });
+        const conflicts = validateSchedule(
+          parsedSchedule.activities,
+          event.startTime,
+          event.endTime
+        );
         await Schedule.findOneAndUpdate(
           { eventId: event._id },
-          { activities, conflicts, isValid: conflicts.length === 0, lastValidatedAt: new Date() },
+          {
+            activities: parsedSchedule.activities,
+            conflicts,
+            isValid: conflicts.length === 0,
+            lastValidatedAt: new Date(),
+          },
           { upsert: true }
         );
       }
@@ -166,7 +171,9 @@ router.post(
       sim.status = 'approved';
       await sim.save();
 
-      emitEventUpdate(event._id.toString(), 'plan:updated', { appliedSimulationId: sim._id.toString() });
+      emitEventUpdate(event._id.toString(), 'plan:updated', {
+        appliedSimulationId: sim._id.toString(),
+      });
       await logActivity({
         eventId: event._id,
         userId: req.user!.id,
