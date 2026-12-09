@@ -27,7 +27,10 @@ function interpretWeatherCode(code: number): string {
   return 'Variable conditions';
 }
 
-export async function getWeatherForecast(location: string, eventDateIso: string): Promise<WeatherForecastResult> {
+export async function getWeatherForecast(
+  location: string,
+  eventDateIso: string
+): Promise<WeatherForecastResult> {
   const retrievedAt = new Date().toISOString();
   const dateOnly = eventDateIso.split('T')[0];
 
@@ -123,19 +126,27 @@ export async function getWeatherForecast(location: string, eventDateIso: string)
 
     if (rainProb >= 40 || rainMm >= 2) {
       risks.push(`Elevated precipitation risk (${rainProb}% chance, ${rainMm}mm expected).`);
-      recommendations.push('Reserve waterproof canopies/tents or confirm an indoor backup hall 48 hours prior.');
-      recommendations.push('Protect outdoor audio, lighting, and electrical distribution with IP-rated covers.');
+      recommendations.push(
+        'Reserve waterproof canopies/tents or confirm an indoor backup hall 48 hours prior.'
+      );
+      recommendations.push(
+        'Protect outdoor audio, lighting, and electrical distribution with IP-rated covers.'
+      );
     }
     if (wind >= 30) {
       risks.push(`High wind gusts forecasted up to ${wind} km/h.`);
-      recommendations.push('Use weighted ballasts on temporary trusses, banners, and stage backdrops.');
+      recommendations.push(
+        'Use weighted ballasts on temporary trusses, banners, and stage backdrops.'
+      );
     }
     if (tMax >= 35) {
       risks.push(`High ambient temperature (${tMax}°C max).`);
       recommendations.push('Add shaded hydration stations and misting fans for guests and crew.');
     }
     if (risks.length === 0) {
-      recommendations.push('Weather conditions appear favorable; maintain standard contingency canopy standby.');
+      recommendations.push(
+        'Weather conditions appear favorable; maintain standard contingency canopy standby.'
+      );
     }
 
     return {
