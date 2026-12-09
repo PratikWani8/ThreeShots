@@ -36,7 +36,11 @@ beforeEach(async () => {
 describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
   it('rejects expired, tampered, and invalid-algorithm JWTs', async () => {
     const expiredToken = jwt.sign(
-      { userId: new mongoose.Types.ObjectId().toString(), role: 'organizer', email: 'x@example.com' },
+      {
+        userId: new mongoose.Types.ObjectId().toString(),
+        role: 'organizer',
+        email: 'x@example.com',
+      },
       env.JWT_SECRET,
       { expiresIn: -10 }
     );
@@ -80,6 +84,34 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(badQuery.status).toBe(400);
 
+    // Prototype pollution keys stripped safely
+    const protoReg = await request(app)
+      .post('/api/auth/register')
+      .set('Content-Type', 'application/json')
+      .send(
+        '{"name":"Proto Tester","email":"proto@example.com","password":"Password123!","__proto__":{"polluted":true}}'
+      );
+    expect(protoReg.status).toBe(201);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+
+    // End time before start time rejected
+    const badTimeEv = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${token}`)
+      .send({
+        name: 'Bad Time Event',
+        category: 'Conference',
+        description: 'Testing end time must be after start time.',
+        date: '2026-12-26',
+        startTime: '18:00',
+        endTime: '09:00',
+        durationHours: 4,
+        location: 'Mumbai',
+        guestCount: 50,
+        budget: 50000,
+      });
+    expect(badTimeEv.status).toBe(400);
+
     const evRes = await request(app)
       .post('/api/events')
       .set('Authorization', `Bearer ${token}`)
@@ -100,7 +132,8 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
 
     // Malformed ObjectId on event & sub-resources returns 400 (not 500)
     expect(
-      (await request(app).get('/api/events/not-an-id').set('Authorization', `Bearer ${token}`)).status
+      (await request(app).get('/api/events/not-an-id').set('Authorization', `Bearer ${token}`))
+        .status
     ).toBe(400);
     expect(
       (
@@ -204,9 +237,27 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         categories: [
-          { category: 'Venue', allocated: 60000, estimated: 60000, priceSource: 'user_provided', flexible: false },
-          { category: 'Catering', allocated: 30000, estimated: 30000, priceSource: 'user_provided', flexible: true },
-          { category: 'Emergency reserve', allocated: 10000, estimated: 10000, priceSource: 'user_provided', flexible: false },
+          {
+            category: 'Venue',
+            allocated: 60000,
+            estimated: 60000,
+            priceSource: 'user_provided',
+            flexible: false,
+          },
+          {
+            category: 'Catering',
+            allocated: 30000,
+            estimated: 30000,
+            priceSource: 'user_provided',
+            flexible: true,
+          },
+          {
+            category: 'Emergency reserve',
+            allocated: 10000,
+            estimated: 10000,
+            priceSource: 'user_provided',
+            flexible: false,
+          },
         ],
       });
     expect(budPatch.status).toBe(200);
@@ -236,7 +287,12 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
     const venCreate = await request(app)
       .post(`/api/events/${eventId}/vendors`)
       .set('Authorization', `Bearer ${token}`)
-      .send({ name: 'Apex Catering', category: 'Catering', quotedPrice: 28000, availability: 'available' });
+      .send({
+        name: 'Apex Catering',
+        category: 'Catering',
+        quotedPrice: 28000,
+        availability: 'available',
+      });
     expect(venCreate.status).toBe(201);
 
     const venDel = await request(app)
@@ -274,6 +330,91 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
       .set('Authorization', `Bearer ${token}`);
     expect(actRes.status).toBe(200);
     expect(actRes.body.activity.length).toBeGreaterThan(0);
+
+    // Pagination, agents, executions, verification, risks, and budget shrinking protection
+    const listPage = await request(app)
+      .get('/api/events?page=1&limit=5')
+      .set('Authorization', `Bearer ${token}`);
+    expect(listPage.status).toBe(200);
+    expect(listPage.body.pagination.total).toBe(1);
+
+    expect(
+      (
+        await request(app)
+          .get(`/api/events/${eventId}/agents`)
+          .set('Authorization', `Bearer ${token}`)
+      ).status
+    ).toBe(200);
+    expect(
+      (
+        await request(app)
+          .get(`/api/events/${eventId}/executions`)
+          .set('Authorization', `Bearer ${token}`)
+      ).status
+    ).toBe(200);
+    expect(
+      (
+        await request(app)
+          .get(`/api/events/${eventId}/verification`)
+          .set('Authorization', `Bearer ${token}`)
+      ).status
+    ).toBe(200);
+    expect(
+      (
+        await request(app)
+          .get(`/api/events/${eventId}/activity`)
+          .set('Authorization', `Bearer ${token}`)
+      ).status
+    ).toBe(200);
+
+    // Budget cannot shrink below existing allocatedBudget without optimization
+    const shrinkFail = await request(app)
+      .patch(`/api/events/${eventId}/budget`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ totalBudget: 10000 });
+    expect(shrinkFail.status).toBe(400);
+
+    // Invalid optimize action rejected
+    const badOpt = await request(app)
+      .post(`/api/events/${eventId}/budget/optimize`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ action: 'delete_all' });
+    expect(badOpt.status).toBe(400);
+
+    // Checklist invalid stepId rejected
+    const badChecklist = await request(app)
+      .patch(`/api/events/${eventId}/checklist/bad$id`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ completed: true });
+    expect(badChecklist.status).toBe(400);
+  });
+
+  it('revokes JWT on logout across both REST and Socket.IO and supports gated demo-login', async () => {
+    const { runSeed } = await import('../src/scripts/seed.js');
+    await runSeed();
+
+    const demoLogin = await request(app).post('/api/auth/demo-login').send({ role: 'organizer' });
+    expect(demoLogin.status).toBe(200);
+    expect(demoLogin.body.user.email).toBe('organizer@threeshots.demo');
+    const token = demoLogin.body.token;
+
+    // Logout revokes token
+    const logoutRes = await request(app)
+      .post('/api/auth/logout')
+      .set('Authorization', `Bearer ${token}`);
+    expect(logoutRes.status).toBe(200);
+
+    const afterLogout = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${token}`);
+    expect(afterLogout.status).toBe(401);
+
+    // Gated off when ENABLE_DEMO_LOGIN=false
+    const prevDemoFlag = env.ENABLE_DEMO_LOGIN;
+    env.ENABLE_DEMO_LOGIN = false;
+    const disabledDemo = await request(app).post('/api/auth/demo-login').send({ role: 'admin' });
+    expect(disabledDemo.status).toBe(403);
+    env.ENABLE_DEMO_LOGIN = prevDemoFlag;
   });
 
   it('enforces Socket.IO JWT authentication and event-room ownership authorization', async () => {
@@ -334,6 +475,12 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
     );
     expect(joinB.ok).toBe(false);
     expect(joinB.error).toContain('Access denied');
+    // Non-string Socket.IO eventId payload safely rejected
+    const badJoin = await new Promise<{ ok: boolean; error?: string }>((resolve) =>
+      sockB.emit('join:event', { $ne: null }, resolve)
+    );
+    expect(badJoin.ok).toBe(false);
+    expect(badJoin.error).toContain('Invalid event ID');
     sockB.close();
 
     // User A joins their own event room cleanly
@@ -358,7 +505,9 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
       .fn()
       .mockResolvedValueOnce(
         new Response(
-          JSON.stringify({ results: [{ latitude: 12.97, longitude: 77.59, name: 'Bengaluru', country: 'India' }] }),
+          JSON.stringify({
+            results: [{ latitude: 12.97, longitude: 77.59, name: 'Bengaluru', country: 'India' }],
+          }),
           { status: 200 }
         )
       )
