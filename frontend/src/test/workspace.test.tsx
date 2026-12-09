@@ -15,6 +15,9 @@ import { VendorsTab } from '../features/workspace/VendorsTab';
 import { RiskAnalysisTab } from '../features/workspace/RiskAnalysisTab';
 import { ReportsTab } from '../features/workspace/ReportsTab';
 import { ScheduleTab } from '../features/workspace/ScheduleTab';
+import { AgentControlCenterTab } from '../features/workspace/AgentControlCenterTab';
+import { DigitalTwinTab } from '../features/workspace/DigitalTwinTab';
+import { EventWorkspacePage } from '../pages/EventWorkspacePage';
 import { EventItem } from '../types';
 
 function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
@@ -99,7 +102,9 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
   it('renders OverviewTab and submits post-event report cleanly with zero axe violations', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(new Response(JSON.stringify({ event: sampleEvent }), { status: 200 }))
+      vi
+        .fn()
+        .mockResolvedValue(new Response(JSON.stringify({ event: sampleEvent }), { status: 200 }))
     );
 
     const { container } = renderWithProviders(<OverviewTab event={sampleEvent} />);
@@ -116,7 +121,9 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
       'fetch',
       vi.fn(async (url: string, init?: RequestInit) => {
         if (url.includes('/check-in')) {
-          return new Response(JSON.stringify({ message: 'Ananya checked in successfully' }), { status: 200 });
+          return new Response(JSON.stringify({ message: 'Ananya checked in successfully' }), {
+            status: 200,
+          });
         }
         if (init?.method === 'POST') {
           return new Response(JSON.stringify({ guest: { _id: 'g2' } }), { status: 201 });
@@ -162,7 +169,13 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
         if (url.includes('/api/auth/me')) {
           return new Response(
             JSON.stringify({
-              user: { id: 'a1', name: 'Admin', email: 'admin@threeshots.demo', role: 'admin', isDemo: true },
+              user: {
+                id: 'a1',
+                name: 'Admin',
+                email: 'admin@threeshots.demo',
+                role: 'admin',
+                isDemo: true,
+              },
             }),
             { status: 200 }
           );
@@ -268,7 +281,12 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
               event: sampleEvent,
               tasks: [],
               schedule: { activities: [], conflicts: [], isValid: true },
-              budget: { currency: 'INR', totalBudget: 100000, allocatedBudget: 80000, categories: [] },
+              budget: {
+                currency: 'INR',
+                totalBudget: 100000,
+                allocatedBudget: 80000,
+                categories: [],
+              },
               risks: [],
               vendors: [],
               guestSummary: { totalInvited: 10, confirmed: 8, checkedIn: 5 },
@@ -286,7 +304,9 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
               completedExecutions: 3,
               failedExecutions: 0,
             },
-            agentBreakdown: [{ _id: 'mastermind', totalRuns: 1, avgDurationMs: 500, failedCount: 0 }],
+            agentBreakdown: [
+              { _id: 'mastermind', totalRuns: 1, avgDurationMs: 500, failedCount: 0 },
+            ],
             eventsByStatus: [],
             recentActivity: [],
             users: [
@@ -329,5 +349,109 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
     expect(await screen.findByText('Platform Administration')).toBeInTheDocument();
     expect((await axe.run(adm.container)).violations).toEqual([]);
     adm.unmount();
+  });
+
+  it('renders AgentControlCenterTab, expands execution logs, and passes axe-core checks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/agents')) {
+          return new Response(
+            JSON.stringify({
+              verificationStatus: 'verified',
+              verificationSummary: "Verified by Devil's Advocate.",
+              latestByAgent: {
+                mastermind: {
+                  _id: 'e1',
+                  eventId: sampleEvent._id,
+                  runId: 'run_1',
+                  agentType: 'mastermind',
+                  status: 'completed',
+                  durationMs: 420,
+                  cycleNumber: 1,
+                  retryCount: 0,
+                  input: { guestCount: 200 },
+                  output: { strategySummary: 'Structured 4-phase task graph' },
+                  createdAt: '2026-12-09T00:00:00Z',
+                },
+                workhorse: null,
+                devils_advocate: null,
+              },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            executions: [
+              {
+                _id: 'e1',
+                eventId: sampleEvent._id,
+                runId: 'run_1',
+                agentType: 'mastermind',
+                status: 'completed',
+                durationMs: 420,
+                cycleNumber: 1,
+                retryCount: 0,
+                input: { guestCount: 200 },
+                output: { strategySummary: 'Structured 4-phase task graph' },
+                createdAt: '2026-12-09T00:00:00Z',
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      })
+    );
+
+    const { container } = renderWithProviders(<AgentControlCenterTab event={sampleEvent} />);
+    expect(await screen.findByText('Live Agent Control Center')).toBeInTheDocument();
+    const user = userEvent.setup();
+    const expandBtn = await screen.findByRole('button', { name: /mastermind/i });
+    await user.click(expandBtn);
+    expect(await screen.findByText('Input Context')).toBeInTheDocument();
+    expect((await axe.run(container)).violations).toEqual([]);
+  });
+
+  it('supports DigitalTwinTab 2D floor planning, keyboard selection, Escape modal closing, and EventWorkspacePage routing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/api/events/')) {
+          return new Response(JSON.stringify({ event: sampleEvent }), { status: 200 });
+        }
+        return new Response(JSON.stringify({}), { status: 200 });
+      })
+    );
+
+    // DigitalTwinTab 2D interactive floor plan + axe-core
+    const twin = renderWithProviders(<DigitalTwinTab event={sampleEvent} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /2D Plan/i }));
+    await user.click(screen.getByRole('button', { name: /^stage$/i }));
+    expect(screen.getByLabelText(/Element label/i)).toBeInTheDocument();
+    expect((await axe.run(twin.container)).violations).toEqual([]);
+    twin.unmount();
+
+    // GuestsTab Modal closes via Escape key
+    const guests = renderWithProviders(<GuestsTab event={sampleEvent} />);
+    await user.click(screen.getByRole('button', { name: /Add Guest/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    guests.unmount();
+
+    // EventWorkspacePage loads event and switches tabs
+    localStorage.setItem('threeshots_token', 'valid');
+    const ws = renderWithProviders(
+      <Routes>
+        <Route path="/events/:id" element={<EventWorkspacePage />} />
+      </Routes>,
+      [`/events/${sampleEvent._id}`]
+    );
+    expect(await screen.findByRole('tablist')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: /Overview/i }));
+    expect(await screen.findByText('Operational Requirements')).toBeInTheDocument();
+    ws.unmount();
   });
 });
