@@ -2,11 +2,14 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
 import { User, UserRole } from '../models/User.js';
+import { RevokedToken } from '../models/RevokedToken.js';
 
 export interface AuthPayload {
   userId: string;
   role: UserRole;
   email: string;
+  jti?: string;
+  exp?: number;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -17,9 +20,17 @@ export interface AuthenticatedRequest extends Request {
     role: UserRole;
     isDemo: boolean;
   };
+  tokenMeta?: {
+    jti?: string;
+    exp?: number;
+  };
 }
 
-export async function authenticate(req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> {
+export async function authenticate(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
   try {
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -34,6 +45,15 @@ export async function authenticate(req: AuthenticatedRequest, res: Response, nex
     }
 
     const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ['HS256'] }) as AuthPayload;
+
+    if (decoded.jti) {
+      const revoked = await RevokedToken.exists({ jti: decoded.jti });
+      if (revoked) {
+        res.status(401).json({ error: 'Session has been revoked. Please sign in again.' });
+        return;
+      }
+    }
+
     const user = await User.findById(decoded.userId).lean();
     if (!user) {
       res.status(401).json({ error: 'User account no longer exists' });
@@ -46,6 +66,10 @@ export async function authenticate(req: AuthenticatedRequest, res: Response, nex
       email: user.email,
       role: user.role,
       isDemo: user.isDemo,
+    };
+    req.tokenMeta = {
+      jti: decoded.jti,
+      exp: decoded.exp,
     };
     next();
   } catch {
