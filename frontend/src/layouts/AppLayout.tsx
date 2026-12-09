@@ -67,7 +67,9 @@ export function AppLayout({
             </div>
             {!collapsed && (
               <div className="truncate">
-                <div className="text-sm font-semibold tracking-tight text-[#F5F5F5]">ThreeShots</div>
+                <div className="text-sm font-semibold tracking-tight text-[#F5F5F5]">
+                  ThreeShots
+                </div>
               </div>
             )}
           </Link>
@@ -162,13 +164,20 @@ export function AppLayout({
       </a>
 
       {/* Desktop sidebar */}
-      <aside className={`hidden shrink-0 transition-all duration-200 lg:block ${collapsed ? 'w-16' : 'w-60'}`}>
+      <aside
+        className={`hidden shrink-0 transition-all duration-200 lg:block ${collapsed ? 'w-16' : 'w-60'}`}
+      >
         <div className="sticky top-0 h-screen">{SidebarContent}</div>
       </aside>
 
       {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Navigation menu">
+        <div
+          className="fixed inset-0 z-50 flex lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Navigation menu"
+        >
           <div className="w-64">{SidebarContent}</div>
           <button
             type="button"
@@ -192,10 +201,18 @@ export function AppLayout({
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
-            <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-xs text-[#9299A4]">
+            <nav
+              aria-label="Breadcrumb"
+              className="flex min-w-0 items-center gap-1.5 text-xs text-[#9299A4]"
+            >
               {breadcrumbs.map((bc, idx) => (
                 <React.Fragment key={idx}>
-                  {idx > 0 && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#8D96A5]" aria-hidden="true" />}
+                  {idx > 0 && (
+                    <ChevronRight
+                      className="h-3.5 w-3.5 shrink-0 text-[#8D96A5]"
+                      aria-hidden="true"
+                    />
+                  )}
                   {bc.to ? (
                     <Link to={bc.to} className="truncate hover:text-[#F5F5F5]">
                       {bc.label}
