@@ -101,15 +101,19 @@ export function RiskAnalysisTab({ event }: { event: EventItem }) {
             </div>
             <div className="rounded border border-[#252A32] bg-[#191D23] p-3">
               <div className="text-[#8D96A5]">Contingency Guidance</div>
-              <div className="mt-1 text-[#9299A4]">{wx.recommendations[0] || 'Standard standby.'}</div>
+              <div className="mt-1 text-[#9299A4]">
+                {wx.recommendations[0] || 'Standard standby.'}
+              </div>
             </div>
           </div>
         ) : (
           <div className="mt-2 rounded border border-[#252A32] bg-[#08090B] p-3 text-[#9299A4]">
-            Weather forecast unavailable: {wx?.unavailableReason || 'Provider could not return forecast data.'}
+            Weather forecast unavailable:{' '}
+            {wx?.unavailableReason || 'Provider could not return forecast data.'}
             {event.isOutdoor && (
               <div className="mt-1 text-[#E6B85C]">
-                Outdoor fallback recommendation: Confirm indoor backup hall or tented cover 72 hours before event.
+                Outdoor fallback recommendation: Confirm indoor backup hall or tented cover 72 hours
+                before event.
               </div>
             )}
           </div>
@@ -125,7 +129,9 @@ export function RiskAnalysisTab({ event }: { event: EventItem }) {
           <div className="grid grid-cols-5 gap-1">
             {[5, 4, 3, 2, 1].map((impact) =>
               [1, 2, 3, 4, 5].map((prob) => {
-                const count = risks.filter((r) => r.impact === impact && r.probability === prob).length;
+                const count = risks.filter(
+                  (r) => r.impact === impact && r.probability === prob
+                ).length;
                 const score = impact * prob;
                 const cellColor =
                   score >= 16
@@ -194,7 +200,10 @@ export function RiskAnalysisTab({ event }: { event: EventItem }) {
           ) : (
             <div className="space-y-3">
               {risks.map((r) => (
-                <div key={r._id} className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs">
+                <div
+                  key={r._id}
+                  className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
