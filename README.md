@@ -2,7 +2,7 @@
 
 **Three Agents. One Perfectly Planned Event.**
 
-ThreeShots is an AI multi-agent event intelligence and operations platform. Instead of relying on a single-prompt chatbot, ThreeShots orchestrates three specialized agents—**Mastermind**, **Workhorse**, and **Devil's Advocate**—through structured JSON contracts, deterministic backend verification, and bounded correction loops.
+ThreeShots is an AI multi-agent event intelligence and operations platform. Instead of relying on a single-prompt chatbot, ThreeShots orchestrates three specialized agents **Mastermind**, **Workhorse**, and **Devil's Advocate** through structured JSON contracts, deterministic backend verification, and bounded correction loops.
 
 ---
 
@@ -54,7 +54,7 @@ flowchart LR
 
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, TanStack Query, React Hook Form, Zod, Recharts, React Flow, FullCalendar, React Three Fiber + Drei, jsPDF, `qrcode.react`, Socket.IO Client.
 - **Backend**: Node.js, Express, TypeScript, MongoDB, Mongoose, Socket.IO, JWT, `bcryptjs`, Zod, Helmet, `express-rate-limit`.
-- **AI & External Services**: Groq Chat Completions API (structured JSON orchestration with `429` rate-limit backoff and reasoning-model handling), Open-Meteo API.
+- **AI & External Services**: Groq Chat Completions API, Open-Meteo API.
 - **Testing**: Vitest, Supertest, `mongodb-memory-server`.
 
 ---
@@ -91,81 +91,6 @@ ThreeShots/
 
 ---
 
-## Getting Started
-
-### Prerequisites
-- **Node.js** 20+
-- **MongoDB** (local instance on `mongodb://127.0.0.1:27017` or MongoDB Atlas)
-- **Groq API Key** ([console.groq.com](https://console.groq.com))
-
-### 1. Backend Configuration
-
-```bash
-cd backend
-cp .env.example .env
-```
-
-Configure `backend/.env`:
-
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/threeshots
-JWT_SECRET=replace_with_a_strong_64_char_secret_key_for_development
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_MODEL=openai/gpt-oss-120b
-FRONTEND_URL=http://localhost:5173
-NODE_ENV=development
-DEMO_ADMIN_PASSWORD=DemoAdmin@2026!
-DEMO_ORGANIZER_PASSWORD=DemoOrganizer@2026!
-```
-
-> **Note on `GROQ_MODEL`**: Set `GROQ_MODEL` to an active model enabled on your Groq organization tier (e.g., `openai/gpt-oss-120b` or `openai/gpt-oss-20b`).
-
-Install dependencies, seed demonstration accounts, and start the backend:
-
-```bash
-npm install
-npm run seed
-npm run dev
-```
-
-### 2. Frontend Configuration
-
-```bash
-cd frontend
-cp .env.example .env
-```
-
-Ensure `frontend/.env` points to your backend:
-
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-Install dependencies and start the development server:
-
-```bash
-npm install
-npm run dev
-```
-
-Open `http://localhost:5173`.
-
----
-
-## Demonstration Accounts
-
-Running `npm run seed` in `backend/` creates two `bcrypt`-hashed demonstration accounts (plus a sample verified conference event for the Demo Organizer):
-
-| Role | Email | Default Local Password | Access Scope |
-| :--- | :--- | :--- | :--- |
-| **Demo Event Organizer** | `organizer@threeshots.demo` | `DemoOrganizer@2026!` | Event creation, AI orchestration, schedule, budget, simulations, guests, reports |
-| **Demo Admin** | `admin@threeshots.demo` | `DemoAdmin@2026!` | Platform-level analytics, user management, system-wide execution telemetry |
-
-The **Quick Login** section on `/login` authenticates through the standard `POST /api/auth/login` endpoint and issues signed JWT tokens.
-
----
-
 ## API Overview
 
 | Group | Endpoints |
@@ -180,19 +105,3 @@ The **Quick Login** section on `/login` authenticates through the standard `POST
 | **Simulations** | `POST /api/events/:id/simulations`, `GET /api/events/:id/simulations`, `GET /api/events/:id/simulations/:simulationId`, `POST /api/events/:id/simulations/:simulationId/apply` |
 | **Vendors & Guests** | `GET/POST /api/events/:id/vendors`, `PATCH/DELETE /api/events/:id/vendors/:vendorId`, `GET/POST /api/events/:id/guests`, `POST /api/events/:id/guests/check-in` |
 | **Reports** | `GET /api/events/:id/reports`, `POST /api/events/:id/reports/generate`, `POST /api/events/:id/post-event` |
-| **Admin** | `GET /api/admin/overview`, `PATCH /api/admin/users/:userId/role` |
-
----
-
-## Testing & Verification
-
-```bash
-# Backend typecheck & integration test suite (Vitest + Supertest + mongodb-memory-server)
-cd backend
-npm run typecheck
-npm test
-
-# Frontend typecheck & production build
-cd frontend
-npm run build
-```
