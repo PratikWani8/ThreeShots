@@ -81,7 +81,12 @@ export function validateSchedule(
         reason: `Invalid time range (${act.startTime} - ${act.endTime}) for "${act.title}".`,
         severity: 'critical',
       });
-    } else if (!act.isPreparation && evStart >= 0 && evEnd > evStart && (s < evStart || e > evEnd)) {
+    } else if (
+      !act.isPreparation &&
+      evStart >= 0 &&
+      evEnd > evStart &&
+      (s < evStart || e > evEnd)
+    ) {
       conflicts.push({
         activityAId: act.id,
         activityATitle: act.title,
@@ -163,15 +168,15 @@ export function validateBudgetAllocations(
       estimated: Math.round(item.estimated * 100) / 100,
       actual: 0,
       priceSource: item.priceSource,
-      flexible: item.category === 'Venue' || item.category === 'Emergency reserve' ? false : item.flexible,
+      flexible:
+        item.category === 'Venue' || item.category === 'Emergency reserve' ? false : item.flexible,
       notes: item.notes,
     });
   }
 
   const normalizedCategories = Array.from(byCategory.values());
-  const totalAllocated = Math.round(
-    normalizedCategories.reduce((sum, c) => sum + c.allocated, 0) * 100
-  ) / 100;
+  const totalAllocated =
+    Math.round(normalizedCategories.reduce((sum, c) => sum + c.allocated, 0) * 100) / 100;
   const reserveEntry = byCategory.get('Emergency reserve');
   const emergencyReserve = reserveEntry?.allocated ?? 0;
 
@@ -201,7 +206,11 @@ export function runDeterministicAudit(params: {
   eventEndTime: string;
 }): DeterministicAuditResult {
   const taskGraphIssues = validateTaskGraph(params.tasks);
-  const scheduleConflicts = validateSchedule(params.activities, params.eventStartTime, params.eventEndTime);
+  const scheduleConflicts = validateSchedule(
+    params.activities,
+    params.eventStartTime,
+    params.eventEndTime
+  );
   const budgetCheck = validateBudgetAllocations(
     params.budgetAllocations,
     params.totalBudget,
@@ -244,9 +253,12 @@ export function buildBudgetOptimizationProposal(
 
   if (totalFlexible < overspendAmount) {
     // Include non-reserve categories proportionally if flexible alone isn't enough
-    const adjustable = categories.filter((c) => c.category !== 'Emergency reserve' && c.allocated > 0);
+    const adjustable = categories.filter(
+      (c) => c.category !== 'Emergency reserve' && c.allocated > 0
+    );
     const totalAdjustable = adjustable.reduce((sum, c) => sum + c.allocated, 0);
-    const ratio = totalAdjustable > 0 ? Math.max(0, (totalAdjustable - overspendAmount) / totalAdjustable) : 1;
+    const ratio =
+      totalAdjustable > 0 ? Math.max(0, (totalAdjustable - overspendAmount) / totalAdjustable) : 1;
 
     return {
       overspendingCategories,
