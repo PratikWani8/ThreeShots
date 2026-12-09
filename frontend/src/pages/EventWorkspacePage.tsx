@@ -167,7 +167,9 @@ export function EventWorkspacePage() {
               }
             >
               {activeTab === 'overview' && <OverviewTab event={event} />}
-              {activeTab === 'ai-planning' && <AgentControlCenterTab event={event} autorun={autorun} />}
+              {activeTab === 'ai-planning' && (
+                <AgentControlCenterTab event={event} autorun={autorun} />
+              )}
               {activeTab === 'schedule' && <ScheduleTab event={event} />}
               {activeTab === 'budget' && <BudgetTab event={event} />}
               {activeTab === 'tasks' && <TasksTab event={event} />}
