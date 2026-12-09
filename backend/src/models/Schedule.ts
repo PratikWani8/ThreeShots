@@ -88,7 +88,13 @@ const checklistItemSchema = new Schema<IChecklistItem>(
 
 const scheduleSchema = new Schema<ISchedule>(
   {
-    eventId: { type: Schema.Types.ObjectId, ref: 'Event', required: true, unique: true, index: true },
+    eventId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Event',
+      required: true,
+      unique: true,
+      index: true,
+    },
     activities: { type: [activitySchema], default: [] },
     conflicts: { type: [conflictSchema], default: [] },
     executionChecklist: { type: [checklistItemSchema], default: [] },
