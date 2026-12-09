@@ -29,7 +29,7 @@ router.patch(
       const risk = await Risk.findOneAndUpdate(
         { _id: req.params.riskId, eventId: req.eventDoc!._id },
         data,
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!risk) {
         res.status(404).json({ error: 'Risk not found' });
