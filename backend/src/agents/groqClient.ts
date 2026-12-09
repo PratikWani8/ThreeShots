@@ -39,7 +39,9 @@ const defaultGroqTransport: LLMTransport = async ({
   timeoutMs = 60000,
 }) => {
   if (!env.GROQ_API_KEY || env.GROQ_API_KEY === 'your_groq_api_key_here') {
-    throw new Error('AI service is not configured: GROQ_API_KEY is missing in backend environment.');
+    throw new Error(
+      'AI service is not configured: GROQ_API_KEY is missing in backend environment.'
+    );
   }
 
   const maxRateLimitRetries = 4;
@@ -89,7 +91,11 @@ const defaultGroqTransport: LLMTransport = async ({
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => '');
-        if (response.status === 400 && errorText.includes('json_validate_failed') && !jsonValidateRetried) {
+        if (
+          response.status === 400 &&
+          errorText.includes('json_validate_failed') &&
+          !jsonValidateRetried
+        ) {
           useJsonObjectFormat = false;
           jsonValidateRetried = true;
           clearTimeout(timer);
@@ -136,7 +142,7 @@ function extractJsonString(raw: string): string {
 export async function callStructuredAgent<T>(params: {
   systemPrompt: string;
   userPrompt: string;
-  schema: z.ZodType<T, z.ZodTypeDef, unknown>;
+  schema: z.ZodType<T>;
   transport?: LLMTransport;
   maxAttempts?: number;
 }): Promise<T> {
