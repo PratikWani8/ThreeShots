@@ -125,7 +125,8 @@ export async function runSimulationOrchestration(params: {
 
     const verified = detAudit.passed && daOut.validationStatus === 'approved';
     const orig = sim.originalConstraints;
-    const perGuestOrig = orig.guestCount > 0 ? Math.round((orig.budget / orig.guestCount) * 100) / 100 : 0;
+    const perGuestOrig =
+      orig.guestCount > 0 ? Math.round((orig.budget / orig.guestCount) * 100) / 100 : 0;
     const perGuestSim = mc.guestCount > 0 ? Math.round((mc.budget / mc.guestCount) * 100) / 100 : 0;
 
     const warnings = [
