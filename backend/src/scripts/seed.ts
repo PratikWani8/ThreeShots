@@ -26,7 +26,7 @@ export async function runSeed() {
       role: 'admin',
       isDemo: true,
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   const organizerUser = await User.findOneAndUpdate(
@@ -38,7 +38,7 @@ export async function runSeed() {
       role: 'organizer',
       isDemo: true,
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   // Seed one realistic verified event for Demo Organizer if none exist yet
@@ -64,17 +64,28 @@ export async function runSeed() {
       currency: 'INR',
       style: 'Minimalist Technical Operations',
       requirements: {
-        activities: ['Opening Keynote', 'Multi-Agent Workshop', 'Startup Demo Showcase', 'Networking Mixer'],
+        activities: [
+          'Opening Keynote',
+          'Multi-Agent Workshop',
+          'Startup Demo Showcase',
+          'Networking Mixer',
+        ],
         catering: 'Morning coffee, buffet lunch (veg + vegan options), evening high tea',
         venue: 'Main auditorium for 250 seats plus 2 breakout rooms',
-        equipment: ['Dual 4K LED screens', 'Wireless lapel mics', 'Stage lighting rig', 'High-density Wi-Fi'],
+        equipment: [
+          'Dual 4K LED screens',
+          'Wireless lapel mics',
+          'Stage lighting rig',
+          'High-density Wi-Fi',
+        ],
         special: 'Wheelchair accessibility and live captioning on main stage',
         budgetPriorities: ['Venue', 'Catering', 'Sound and lighting'],
         emergencyReservePercent: 10,
       },
       status: 'planned',
       verificationStatus: 'verified',
-      verificationSummary: "Verified by Devil's Advocate and deterministic backend checks in 1 cycle(s).",
+      verificationSummary:
+        "Verified by Devil's Advocate and deterministic backend checks in 1 cycle(s).",
       lastOrchestrationAt: new Date(),
     });
 
@@ -83,7 +94,8 @@ export async function runSeed() {
         eventId: sampleEvent._id,
         externalId: 'T1',
         title: 'Lock Auditorium & Breakout Room Contract',
-        description: 'Confirm main hall capacity for 250 guests, AV rigging points, and wheelchair ramps.',
+        description:
+          'Confirm main hall capacity for 250 guests, AV rigging points, and wheelchair ramps.',
         priority: 'critical',
         assignedRole: 'Venue Lead',
         status: 'completed',
@@ -287,7 +299,8 @@ export async function runSeed() {
         eventId: sampleEvent._id,
         title: 'High-Density Wi-Fi Saturation During Workshop',
         category: 'Logistics',
-        description: '250 concurrent attendees running live workshop environments could saturate standard venue Wi-Fi.',
+        description:
+          '250 concurrent attendees running live workshop environments could saturate standard venue Wi-Fi.',
         probability: 4,
         impact: 4,
         severity: 'high',
@@ -320,7 +333,11 @@ export async function runSeed() {
         eventId: sampleEvent._id,
         name: 'Koramangala Tech Convention Hall',
         category: 'Venues',
-        contact: { person: 'Rohan Nair', phone: '+91-98000-11223', email: 'bookings@ktchall.example' },
+        contact: {
+          person: 'Rohan Nair',
+          phone: '+91-98000-11223',
+          email: 'bookings@ktchall.example',
+        },
         quotedPrice: 110000,
         currency: 'INR',
         availability: 'available',
@@ -332,7 +349,11 @@ export async function runSeed() {
         eventId: sampleEvent._id,
         name: 'Deccan Artisan Catering',
         category: 'Catering',
-        contact: { person: 'Meera Rao', phone: '+91-98000-44556', email: 'events@deccancatering.example' },
+        contact: {
+          person: 'Meera Rao',
+          phone: '+91-98000-44556',
+          email: 'events@deccancatering.example',
+        },
         quotedPrice: 92500,
         currency: 'INR',
         availability: 'tentative',
@@ -390,7 +411,8 @@ export async function runSeed() {
       retryCount: 0,
       input: { eventName: sampleEvent.name, guestCount: 250, budget: 350000 },
       output: {
-        strategySummary: '4-phase execution strategy prioritizing venue lock, redundant AV/Wi-Fi, and staggered catering.',
+        strategySummary:
+          '4-phase execution strategy prioritizing venue lock, redundant AV/Wi-Fi, and staggered catering.',
         tasksCount: 4,
       },
     });
@@ -406,7 +428,8 @@ export async function runSeed() {
       parentExecutionId: mmExec._id,
       input: { mastermindTasks: 4, budgetCeiling: 350000 },
       output: {
-        executionSummary: 'Built conflict-free 6-slot schedule and INR 3,50,000 allocation including 10% emergency reserve.',
+        executionSummary:
+          'Built conflict-free 6-slot schedule and INR 3,50,000 allocation including 10% emergency reserve.',
       },
     });
 
@@ -423,7 +446,8 @@ export async function runSeed() {
       output: {
         validationStatus: 'approved',
         overallSeverity: 'medium',
-        auditSummary: 'No schedule overlaps or budget ceiling breaches found. Flagged Wi-Fi saturation and lunch queue risks.',
+        auditSummary:
+          'No schedule overlaps or budget ceiling breaches found. Flagged Wi-Fi saturation and lunch queue risks.',
         issues: [],
       },
       validationFindings: {
