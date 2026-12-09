@@ -62,12 +62,16 @@ async function createAndEmitExecution(params: {
     timestamp: exec.createdAt,
   });
 
-  emitEventUpdate(params.eventId, `agent:${params.status === 'reviewing' ? 'review' : 'thinking'}`, {
-    executionId: exec._id.toString(),
-    agentType: params.agentType,
-    status: params.status,
-    cycleNumber: params.cycleNumber,
-  });
+  emitEventUpdate(
+    params.eventId,
+    `agent:${params.status === 'reviewing' ? 'review' : 'thinking'}`,
+    {
+      executionId: exec._id.toString(),
+      agentType: params.agentType,
+      status: params.status,
+      cycleNumber: params.cycleNumber,
+    }
+  );
 
   return exec;
 }
@@ -90,11 +94,14 @@ export async function orchestrateEventPlan(options: OrchestrationOptions) {
         verificationSummary: 'Multi-agent orchestration in progress.',
       },
     },
-    { new: true }
+    { returnDocument: 'after' }
   );
 
   if (!event) {
-    throw new AppError('AI planning is already in progress for this event. Please wait for the current run to finish.', 409);
+    throw new AppError(
+      'AI planning is already in progress for this event. Please wait for the current run to finish.',
+      409
+    );
   }
 
   const runId = `run_${crypto.randomBytes(6).toString('hex')}`;
@@ -324,7 +331,8 @@ export async function orchestrateEventPlan(options: OrchestrationOptions) {
               description: msg,
               affectedTasks: [],
               recommendedCorrection: `Resolve deterministic constraint violation: ${msg}`,
-              responsibleAgent: deterministicAudit.taskGraphIssues.length > 0 ? 'mastermind' : 'workhorse',
+              responsibleAgent:
+                deterministicAudit.taskGraphIssues.length > 0 ? 'mastermind' : 'workhorse',
               revalidationRequired: true,
             });
           }
@@ -454,7 +462,7 @@ export async function orchestrateEventPlan(options: OrchestrationOptions) {
           isValid: finalAudit.scheduleConflicts.length === 0,
           lastValidatedAt: new Date(),
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
 
       const existingBudget = await Budget.findOne({ eventId: event._id });
@@ -486,7 +494,7 @@ export async function orchestrateEventPlan(options: OrchestrationOptions) {
           categories: mergedCategories,
           costOptimizations: workhorseOutput.costOptimizations,
         },
-        { upsert: true, new: true }
+        { upsert: true, returnDocument: 'after' }
       );
 
       if (devilsOutput) {
