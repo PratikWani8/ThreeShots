@@ -54,7 +54,11 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     if (res.status === 401 && path !== '/api/auth/login' && path !== '/api/auth/register') {
       clearStoredToken();
     }
-    throw new ApiError(payload.error || `Request failed (${res.status})`, res.status, payload.details);
+    throw new ApiError(
+      payload.error || `Request failed (${res.status})`,
+      res.status,
+      payload.details
+    );
   }
 
   return payload as T;
