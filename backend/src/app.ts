@@ -13,7 +13,14 @@ import adminRoutes from './routes/adminRoutes.js';
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.disable('x-powered-by');
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginResourcePolicy: { policy: 'same-origin' },
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+  );
   app.use(
     cors({
       origin: env.FRONTEND_URL.split(',').map((u) => u.trim()),
@@ -29,7 +36,7 @@ export function createApp() {
       status: 'ok',
       service: 'ThreeShots API',
       aiConfigured: Boolean(env.GROQ_API_KEY && env.GROQ_API_KEY !== 'your_groq_api_key_here'),
-      model: env.GROQ_MODEL,
+      ...(env.NODE_ENV !== 'production' ? { model: env.GROQ_MODEL } : {}),
       timestamp: new Date().toISOString(),
     });
   });
