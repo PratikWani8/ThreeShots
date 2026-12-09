@@ -4,11 +4,8 @@ import { Eye, EyeOff, Cpu, ShieldCheck, CalendarCheck2, AlertCircle } from 'luci
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/api';
 
-const DEMO_ADMIN_EMAIL = 'admin@threeshots.demo';
-const DEMO_ORGANIZER_EMAIL = 'organizer@threeshots.demo';
-
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, quickLogin } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -37,13 +34,7 @@ export function LoginPage() {
     setError(null);
     setQuickLoading(role);
     try {
-      const demoEmail = role === 'admin' ? DEMO_ADMIN_EMAIL : DEMO_ORGANIZER_EMAIL;
-      const demoPass =
-        role === 'admin'
-          ? import.meta.env.VITE_DEMO_ADMIN_PASSWORD || 'DemoAdmin@2026!'
-          : import.meta.env.VITE_DEMO_ORGANIZER_PASSWORD || 'DemoOrganizer@2026!';
-
-      const user = await login(demoEmail, demoPass, true);
+      const user = await quickLogin(role);
       navigate(user.role === 'admin' ? '/admin' : '/dashboard');
     } catch (err) {
       setError(
@@ -68,7 +59,9 @@ export function LoginPage() {
 
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-6">
           <h1 className="text-lg font-semibold tracking-tight">Sign in to workspace</h1>
-          <p className="mt-1 text-xs text-[#9299A4]">Access your AI multi-agent event operations.</p>
+          <p className="mt-1 text-xs text-[#9299A4]">
+            Access your AI multi-agent event operations.
+          </p>
 
           {error && (
             <div
@@ -83,7 +76,10 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="login-email" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+              <label
+                htmlFor="login-email"
+                className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+              >
                 Email
               </label>
               <input
@@ -125,7 +121,11 @@ export function LoginPage() {
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                   aria-pressed={showPassword}
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
