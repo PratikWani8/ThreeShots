@@ -11,7 +11,11 @@ import { Guest } from '../models/Guest.js';
 import { Simulation } from '../models/Simulation.js';
 import { AgentExecution } from '../models/AgentExecution.js';
 import { ActivityLog } from '../models/ActivityLog.js';
-import { createEventSchema, eventListQuerySchema, updateEventSchema } from '../validators/schemas.js';
+import {
+  createEventSchema,
+  eventListQuerySchema,
+  updateEventSchema,
+} from '../validators/schemas.js';
 import { logActivity } from '../utils/activityLogger.js';
 import { orchestrateEventPlan } from '../orchestration/orchestrator.js';
 import { orchestrationLimiter } from '../middleware/rateLimiter.js';
@@ -85,7 +89,9 @@ router.get('/', async (req: AuthenticatedRequest, res: Response, next: NextFunct
 
     const [events, total] = await Promise.all([
       Event.find(filter)
-        .select('name category date startTime endTime location guestCount budget currency status verificationStatus')
+        .select(
+          'name category date startTime endTime location guestCount budget currency status verificationStatus'
+        )
         .sort({ date: 1, createdAt: -1 })
         .skip((query.page - 1) * query.limit)
         .limit(query.limit)
@@ -113,66 +119,110 @@ router.get('/:id', verifyEventOwnership, async (req: EventScopedRequest, res: Re
 });
 
 // Update Event
-router.patch('/:id', verifyEventOwnership, async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const data = updateEventSchema.parse(req.body);
-    const event = req.eventDoc!;
+router.patch(
+  '/:id',
+  verifyEventOwnership,
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const data = updateEventSchema.parse(req.body);
+      const event = req.eventDoc!;
 
-    Object.assign(event, {
-      ...data,
-      ...(data.date ? { date: new Date(data.date) } : {}),
-    });
-    await event.save();
+      const nextStart = data.startTime ?? event.startTime;
+      const nextEnd = data.endTime ?? event.endTime;
+      const [sh, sm] = nextStart.split(':').map(Number);
+      const [eh, em] = nextEnd.split(':').map(Number);
+      if (eh * 60 + em <= sh * 60 + sm) {
+        res.status(400).json({ error: 'End time must be after start time' });
+        return;
+      }
 
-    if (data.budget !== undefined) {
-      await Budget.findOneAndUpdate({ eventId: event._id }, { totalBudget: data.budget });
+      const coreConstraintChanged =
+        (data.budget !== undefined && data.budget !== event.budget) ||
+        (data.guestCount !== undefined && data.guestCount !== event.guestCount) ||
+        (data.date !== undefined && new Date(data.date).getTime() !== event.date.getTime()) ||
+        (data.startTime !== undefined && data.startTime !== event.startTime) ||
+        (data.endTime !== undefined && data.endTime !== event.endTime) ||
+        (data.isOutdoor !== undefined && data.isOutdoor !== event.isOutdoor);
+
+      if (data.name !== undefined) event.name = data.name;
+      if (data.category !== undefined) event.category = data.category;
+      if (data.description !== undefined) event.description = data.description;
+      if (data.date !== undefined) event.date = new Date(data.date);
+      if (data.durationHours !== undefined) event.durationHours = data.durationHours;
+      if (data.startTime !== undefined) event.startTime = data.startTime;
+      if (data.endTime !== undefined) event.endTime = data.endTime;
+      if (data.location !== undefined) event.location = data.location;
+      if (data.isOutdoor !== undefined) event.isOutdoor = data.isOutdoor;
+      if (data.guestCount !== undefined) event.guestCount = data.guestCount;
+      if (data.budget !== undefined) event.budget = data.budget;
+      if (data.currency !== undefined) event.currency = data.currency;
+      if (data.style !== undefined) event.style = data.style;
+      if (data.status !== undefined) event.status = data.status;
+      if (data.requirements !== undefined) event.requirements = data.requirements;
+      if (data.venueLayout !== undefined) event.venueLayout = data.venueLayout;
+
+      if (coreConstraintChanged && event.verificationStatus === 'verified') {
+        event.verificationStatus = 'requires_manual_review';
+        event.verificationSummary =
+          'Core event constraints changed after verification. Re-run AI planning or audit.';
+      }
+
+      await event.save();
+
+      if (data.budget !== undefined) {
+        await Budget.findOneAndUpdate({ eventId: event._id }, { totalBudget: data.budget });
+      }
+
+      await logActivity({
+        eventId: event._id,
+        userId: req.user!.id,
+        actor: req.user!.name,
+        action: 'EVENT_UPDATED',
+        details: `Updated settings for "${event.name}".`,
+      });
+
+      res.json({ event });
+    } catch (err) {
+      next(err);
     }
-
-    await logActivity({
-      eventId: event._id,
-      userId: req.user!.id,
-      actor: req.user!.name,
-      action: 'EVENT_UPDATED',
-      details: `Updated settings for "${event.name}".`,
-    });
-
-    res.json({ event });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 // Delete Event (cascading cleanup)
-router.delete('/:id', verifyEventOwnership, async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const eventId = req.eventDoc!._id;
-    const eventName = req.eventDoc!.name;
+router.delete(
+  '/:id',
+  verifyEventOwnership,
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const eventId = req.eventDoc!._id;
+      const eventName = req.eventDoc!.name;
 
-    await Promise.all([
-      Task.deleteMany({ eventId }),
-      Schedule.deleteMany({ eventId }),
-      Budget.deleteMany({ eventId }),
-      Risk.deleteMany({ eventId }),
-      Vendor.deleteMany({ eventId }),
-      Guest.deleteMany({ eventId }),
-      Simulation.deleteMany({ eventId }),
-      AgentExecution.deleteMany({ eventId }),
-      ActivityLog.deleteMany({ eventId }),
-      Event.deleteOne({ _id: eventId }),
-    ]);
+      await Promise.all([
+        Task.deleteMany({ eventId }),
+        Schedule.deleteMany({ eventId }),
+        Budget.deleteMany({ eventId }),
+        Risk.deleteMany({ eventId }),
+        Vendor.deleteMany({ eventId }),
+        Guest.deleteMany({ eventId }),
+        Simulation.deleteMany({ eventId }),
+        AgentExecution.deleteMany({ eventId }),
+        ActivityLog.deleteMany({ eventId }),
+        Event.deleteOne({ _id: eventId }),
+      ]);
 
-    await logActivity({
-      userId: req.user!.id,
-      actor: req.user!.name,
-      action: 'EVENT_DELETED',
-      details: `Deleted event "${eventName}".`,
-    });
+      await logActivity({
+        userId: req.user!.id,
+        actor: req.user!.name,
+        action: 'EVENT_DELETED',
+        details: `Deleted event "${eventName}".`,
+      });
 
-    res.json({ message: 'Event deleted successfully' });
-  } catch (err) {
-    next(err);
+      res.json({ message: 'Event deleted successfully' });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 // AI Orchestration Trigger
 router.post(
@@ -193,29 +243,33 @@ router.post(
 );
 
 // Agent Status Summary
-router.get('/:id/agents', verifyEventOwnership, async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const executions = await AgentExecution.find({ eventId: req.eventDoc!._id })
-      .sort({ createdAt: -1 })
-      .limit(30)
-      .lean();
+router.get(
+  '/:id/agents',
+  verifyEventOwnership,
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const executions = await AgentExecution.find({ eventId: req.eventDoc!._id })
+        .sort({ createdAt: -1 })
+        .limit(30)
+        .lean();
 
-    const latestByAgent = {
-      mastermind: executions.find((e) => e.agentType === 'mastermind') || null,
-      workhorse: executions.find((e) => e.agentType === 'workhorse') || null,
-      devils_advocate: executions.find((e) => e.agentType === 'devils_advocate') || null,
-    };
+      const latestByAgent = {
+        mastermind: executions.find((e) => e.agentType === 'mastermind') || null,
+        workhorse: executions.find((e) => e.agentType === 'workhorse') || null,
+        devils_advocate: executions.find((e) => e.agentType === 'devils_advocate') || null,
+      };
 
-    res.json({
-      verificationStatus: req.eventDoc!.verificationStatus,
-      verificationSummary: req.eventDoc!.verificationSummary,
-      latestByAgent,
-      totalExecutions: executions.length,
-    });
-  } catch (err) {
-    next(err);
+      res.json({
+        verificationStatus: req.eventDoc!.verificationStatus,
+        verificationSummary: req.eventDoc!.verificationSummary,
+        latestByAgent,
+        totalExecutions: executions.length,
+      });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 // Execution History
 router.get(
@@ -260,15 +314,19 @@ router.get(
 );
 
 // Weather Contingency
-router.get('/:id/weather', verifyEventOwnership, async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const event = req.eventDoc!;
-    const forecast = await getWeatherForecast(event.location, event.date.toISOString());
-    res.json({ isOutdoor: event.isOutdoor, forecast });
-  } catch (err) {
-    next(err);
+router.get(
+  '/:id/weather',
+  verifyEventOwnership,
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const event = req.eventDoc!;
+      const forecast = await getWeatherForecast(event.location, event.date.toISOString());
+      res.json({ isOutdoor: event.isOutdoor, forecast });
+    } catch (err) {
+      next(err);
+    }
   }
-});
+);
 
 // Mount workspace sub-routes under /:id
 router.use('/:id', verifyEventOwnership, eventWorkspaceRoutes);
