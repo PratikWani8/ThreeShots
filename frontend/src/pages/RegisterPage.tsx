@@ -45,7 +45,9 @@ export function RegisterPage() {
 
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-6">
           <h1 className="text-lg font-semibold tracking-tight">Create organizer account</h1>
-          <p className="mt-1 text-xs text-[#9299A4]">Start planning and verifying events with the three-agent system.</p>
+          <p className="mt-1 text-xs text-[#9299A4]">
+            Start planning and verifying events with the three-agent system.
+          </p>
 
           {error && (
             <div
@@ -76,7 +78,10 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-email" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+              <label
+                htmlFor="reg-email"
+                className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+              >
                 Email
               </label>
               <input
@@ -92,7 +97,10 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-password" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+              <label
+                htmlFor="reg-password"
+                className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+              >
                 Password (min 8 chars)
               </label>
               <div className="relative">
@@ -114,7 +122,11 @@ export function RegisterPage() {
                   aria-pressed={showPassword}
                   className="absolute right-2.5 top-2 text-[#8D96A5] hover:text-[#F5F5F5]"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
