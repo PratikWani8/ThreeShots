@@ -1,4 +1,12 @@
-const redactKeys = ['password', 'token', 'jwt', 'authorization', 'groq_api_key', 'apiKey', 'secret'];
+const redactKeys = [
+  'password',
+  'token',
+  'jwt',
+  'authorization',
+  'groq_api_key',
+  'apiKey',
+  'secret',
+];
 
 function sanitizeMeta(meta: unknown): unknown {
   if (!meta || typeof meta !== 'object') return meta;
@@ -19,14 +27,23 @@ function sanitizeMeta(meta: unknown): unknown {
 export const logger = {
   info(message: string, meta?: unknown) {
     if (process.env.NODE_ENV === 'test') return;
-    console.log(`[INFO] ${new Date().toISOString()} ${message}`, meta ? JSON.stringify(sanitizeMeta(meta)) : '');
+    console.log(
+      `[INFO] ${new Date().toISOString()} ${message}`,
+      meta ? JSON.stringify(sanitizeMeta(meta)) : ''
+    );
   },
   warn(message: string, meta?: unknown) {
     if (process.env.NODE_ENV === 'test') return;
-    console.warn(`[WARN] ${new Date().toISOString()} ${message}`, meta ? JSON.stringify(sanitizeMeta(meta)) : '');
+    console.warn(
+      `[WARN] ${new Date().toISOString()} ${message}`,
+      meta ? JSON.stringify(sanitizeMeta(meta)) : ''
+    );
   },
   error(message: string, meta?: unknown) {
     if (process.env.NODE_ENV === 'test') return;
-    console.error(`[ERROR] ${new Date().toISOString()} ${message}`, meta ? JSON.stringify(sanitizeMeta(meta)) : '');
+    console.error(
+      `[ERROR] ${new Date().toISOString()} ${message}`,
+      meta ? JSON.stringify(sanitizeMeta(meta)) : ''
+    );
   },
 };
