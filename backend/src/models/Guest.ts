@@ -24,11 +24,19 @@ const guestSchema = new Schema<IGuest>(
     name: { type: String, required: true, trim: true, maxlength: 140 },
     email: { type: String, required: true, trim: true, lowercase: true },
     group: { type: String, default: 'General', trim: true },
-    rsvpStatus: { type: String, enum: ['invited', 'confirmed', 'declined', 'pending'], default: 'invited' },
+    rsvpStatus: {
+      type: String,
+      enum: ['invited', 'confirmed', 'declined', 'pending'],
+      default: 'invited',
+    },
     dietaryRequirements: { type: String, default: '' },
     accessibilityRequirements: { type: String, default: '' },
     invitationId: { type: String, required: true, unique: true, index: true },
-    checkInStatus: { type: String, enum: ['not_checked_in', 'checked_in'], default: 'not_checked_in' },
+    checkInStatus: {
+      type: String,
+      enum: ['not_checked_in', 'checked_in'],
+      default: 'not_checked_in',
+    },
     checkedInAt: { type: Date },
   },
   { timestamps: true }
