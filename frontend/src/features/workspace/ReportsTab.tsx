@@ -76,8 +76,16 @@ export function ReportsTab({ event }: { event: EventItem }) {
       body: [
         ['Event Name', sanitizePdfText(data.event.name)],
         ['Category', sanitizePdfText(data.event.category)],
-        ['Date & Window', `${formatDateShort(data.event.date)} (${data.event.startTime} - ${data.event.endTime})`],
-        ['Location', sanitizePdfText(`${data.event.location} (${data.event.isOutdoor ? 'Outdoor' : 'Indoor'})`)],
+        [
+          'Date & Window',
+          `${formatDateShort(data.event.date)} (${data.event.startTime} - ${data.event.endTime})`,
+        ],
+        [
+          'Location',
+          sanitizePdfText(
+            `${data.event.location} (${data.event.isOutdoor ? 'Outdoor' : 'Indoor'})`
+          ),
+        ],
         ['Estimated Guests', String(data.event.guestCount)],
         ['Total Budget', formatCurrency(data.event.budget, data.event.currency)],
         ['Verification Summary', sanitizePdfText(data.event.verificationSummary || '—')],
@@ -138,12 +146,9 @@ export function ReportsTab({ event }: { event: EventItem }) {
     // 9. Agent Execution Summary & 10. Verification
     autoTable(doc, {
       head: [['Agent', 'Status', 'Cycle', 'Duration (ms)']],
-      body: data.agentSummary.executions.slice(0, 12).map((e) => [
-        e.agentType,
-        e.status,
-        String(e.cycleNumber),
-        String(e.durationMs),
-      ]),
+      body: data.agentSummary.executions
+        .slice(0, 12)
+        .map((e) => [e.agentType, e.status, String(e.cycleNumber), String(e.durationMs)]),
     });
 
     doc.save(`${data.event.name.replace(/\s+/g, '_')}_Report.pdf`);
@@ -230,10 +235,16 @@ export function ReportsTab({ event }: { event: EventItem }) {
             <ul className="list-disc space-y-1 pl-5 text-[#9299A4]">
               <li>1. Event Overview &amp; 2. Requirements ({data.event.category})</li>
               <li>3. Final Schedule ({data.schedule?.activities.length || 0} activities)</li>
-              <li>4. Budget Allocation ({formatCurrency(data.budget?.allocatedBudget || 0, data.event.currency)})</li>
+              <li>
+                4. Budget Allocation (
+                {formatCurrency(data.budget?.allocatedBudget || 0, data.event.currency)})
+              </li>
               <li>5. Task Checklist &amp; 6. Resource Plan ({data.tasks.length} tasks)</li>
               <li>7. Risk Analysis &amp; 8. Contingency Plans ({data.risks.length} risks)</li>
-              <li>9. Agent Executions ({data.agentSummary.totalExecutions} runs across {data.agentSummary.cycles} cycles)</li>
+              <li>
+                9. Agent Executions ({data.agentSummary.totalExecutions} runs across{' '}
+                {data.agentSummary.cycles} cycles)
+              </li>
               <li>10. Verification Status: {data.event.verificationStatus}</li>
             </ul>
           </div>
