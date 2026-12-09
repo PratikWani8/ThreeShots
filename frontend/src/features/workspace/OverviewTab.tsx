@@ -11,9 +11,13 @@ export function OverviewTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
   const existing = event.postEventReport;
 
-  const [actualAttendance, setActualAttendance] = useState(existing?.actualAttendance ?? event.guestCount);
+  const [actualAttendance, setActualAttendance] = useState(
+    existing?.actualAttendance ?? event.guestCount
+  );
   const [actualExpenses, setActualExpenses] = useState(existing?.actualExpenses ?? event.budget);
-  const [completedTasksCount, setCompletedTasksCount] = useState(existing?.completedTasksCount ?? 0);
+  const [completedTasksCount, setCompletedTasksCount] = useState(
+    existing?.completedTasksCount ?? 0
+  );
   const [delaysNotes, setDelaysNotes] = useState(existing?.delaysNotes ?? '');
   const [vendorNotes, setVendorNotes] = useState(existing?.vendorPerformanceNotes ?? '');
   const [guestFeedback, setGuestFeedback] = useState(existing?.guestFeedbackSummary ?? '');
@@ -41,7 +45,11 @@ export function OverviewTab({ event }: { event: EventItem }) {
   });
 
   const comparisonData = [
-    { metric: 'Guests', Planned: event.guestCount, Actual: existing?.actualAttendance ?? actualAttendance },
+    {
+      metric: 'Guests',
+      Planned: event.guestCount,
+      Actual: existing?.actualAttendance ?? actualAttendance,
+    },
   ];
   const budgetComparisonData = [
     { metric: 'Budget', Planned: event.budget, Actual: existing?.actualExpenses ?? actualExpenses },
@@ -73,7 +81,8 @@ export function OverviewTab({ event }: { event: EventItem }) {
               <div>
                 <div className="text-[#8D96A5]">Date &amp; Hours</div>
                 <div className="font-medium">
-                  {formatDateShort(event.date)} · {event.startTime}–{event.endTime} ({event.durationHours}h)
+                  {formatDateShort(event.date)} · {event.startTime}–{event.endTime} (
+                  {event.durationHours}h)
                 </div>
               </div>
             </div>
@@ -98,7 +107,8 @@ export function OverviewTab({ event }: { event: EventItem }) {
               <div>
                 <div className="text-[#8D96A5]">Total Budget</div>
                 <div className="font-mono font-medium">
-                  {formatCurrency(event.budget, event.currency)} ({event.requirements?.emergencyReservePercent ?? 10}% reserve)
+                  {formatCurrency(event.budget, event.currency)} (
+                  {event.requirements?.emergencyReservePercent ?? 10}% reserve)
                 </div>
               </div>
             </div>
@@ -107,10 +117,14 @@ export function OverviewTab({ event }: { event: EventItem }) {
 
         {/* Requirements Summary */}
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs space-y-3">
-          <h3 className="font-semibold uppercase tracking-wider text-[#9299A4]">Operational Requirements</h3>
+          <h3 className="font-semibold uppercase tracking-wider text-[#9299A4]">
+            Operational Requirements
+          </h3>
           <div>
             <div className="text-[#8D96A5]">Catering</div>
-            <div className="mt-0.5 text-[#F5F5F5]">{event.requirements?.catering || 'Standard'}</div>
+            <div className="mt-0.5 text-[#F5F5F5]">
+              {event.requirements?.catering || 'Standard'}
+            </div>
           </div>
           <div>
             <div className="text-[#8D96A5]">Venue</div>
@@ -119,7 +133,9 @@ export function OverviewTab({ event }: { event: EventItem }) {
           <div>
             <div className="text-[#8D96A5]">Equipment</div>
             <div className="mt-0.5 text-[#F5F5F5]">
-              {event.requirements?.equipment?.length ? event.requirements.equipment.join(', ') : 'None specified'}
+              {event.requirements?.equipment?.length
+                ? event.requirements.equipment.join(', ')
+                : 'None specified'}
             </div>
           </div>
           <div>
@@ -248,13 +264,30 @@ export function OverviewTab({ event }: { event: EventItem }) {
           </form>
 
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-3 h-48">
+            <p className="sr-only">
+              Planned vs actual summary: {event.guestCount} planned guests vs{' '}
+              {existing?.actualAttendance ?? actualAttendance} actual attendance;{' '}
+              {formatCurrency(event.budget, event.currency)} planned budget vs{' '}
+              {formatCurrency(existing?.actualExpenses ?? actualExpenses, event.currency)} actual
+              expenses.
+            </p>
+            <div
+              className="grid grid-cols-2 gap-3 h-48"
+              role="region"
+              aria-label="Planned versus actual metrics charts"
+            >
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={comparisonData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#252A32" />
                   <XAxis dataKey="metric" stroke="#9299A4" fontSize={11} />
                   <YAxis stroke="#9299A4" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: '#13161B', borderColor: '#252A32', fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#13161B',
+                      borderColor: '#252A32',
+                      fontSize: 11,
+                    }}
+                  />
                   <Bar dataKey="Planned" fill="#8AA4FF" />
                   <Bar dataKey="Actual" fill="#55C995" />
                 </BarChart>
@@ -264,7 +297,13 @@ export function OverviewTab({ event }: { event: EventItem }) {
                   <CartesianGrid strokeDasharray="3 3" stroke="#252A32" />
                   <XAxis dataKey="metric" stroke="#9299A4" fontSize={11} />
                   <YAxis stroke="#9299A4" fontSize={11} />
-                  <Tooltip contentStyle={{ backgroundColor: '#13161B', borderColor: '#252A32', fontSize: 11 }} />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#13161B',
+                      borderColor: '#252A32',
+                      fontSize: 11,
+                    }}
+                  />
                   <Bar dataKey="Planned" fill="#8AA4FF" />
                   <Bar dataKey="Actual" fill="#E6B85C" />
                 </BarChart>
