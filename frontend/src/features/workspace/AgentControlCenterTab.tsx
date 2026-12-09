@@ -39,8 +39,7 @@ interface AgentNodeData {
 }
 
 function AgentFlowNode({ data }: { data: AgentNodeData }) {
-  const Icon =
-    data.icon === 'mm' ? BrainCircuit : data.icon === 'wh' ? Wrench : ShieldAlert;
+  const Icon = data.icon === 'mm' ? BrainCircuit : data.icon === 'wh' ? Wrench : ShieldAlert;
   const active = ['thinking', 'executing', 'reviewing'].includes(data.status);
 
   return (
@@ -61,11 +60,7 @@ function AgentFlowNode({ data }: { data: AgentNodeData }) {
           <Icon className="h-4 w-4 text-[#8AA4FF]" />
           <span className="text-xs font-semibold text-[#F5F5F5]">{data.title}</span>
         </div>
-        <StatusBadge
-          label={data.status}
-          tone={getVerificationTone(data.status)}
-          pulse={active}
-        />
+        <StatusBadge label={data.status} tone={getVerificationTone(data.status)} pulse={active} />
       </div>
       <div className="mt-1 text-[11px] text-[#8D96A5]">{data.role}</div>
       <div className="mt-2.5 line-clamp-2 min-h-[2rem] text-[11px] text-[#9299A4]">
@@ -95,7 +90,11 @@ export function AgentControlCenterTab({
     workhorse: 'idle',
     devils_advocate: 'idle',
   });
-  const [correctionRoute, setCorrectionRoute] = useState<{ from: string; to: string; reason: string } | null>(null);
+  const [correctionRoute, setCorrectionRoute] = useState<{
+    from: string;
+    to: string;
+    reason: string;
+  } | null>(null);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
   const autorunStartedRef = useRef(false);
@@ -250,7 +249,10 @@ export function AgentControlCenterTab({
           status: getEffectiveStatus('devils_advocate'),
           durationMs: latest?.devils_advocate?.durationMs || 0,
           cycle: latest?.devils_advocate?.cycleNumber || 0,
-          summary: getSummary('devils_advocate', 'Audits schedules, budget ceilings & operational risks.'),
+          summary: getSummary(
+            'devils_advocate',
+            'Audits schedules, budget ceilings & operational risks.'
+          ),
           icon: 'da',
         },
       },
@@ -316,7 +318,8 @@ export function AgentControlCenterTab({
             />
           </div>
           <p className="mt-1 text-xs text-[#9299A4]">
-            {event.verificationSummary || 'Run orchestration to plan, schedule, budget, and independently audit this event.'}
+            {event.verificationSummary ||
+              'Run orchestration to plan, schedule, budget, and independently audit this event.'}
           </p>
         </div>
 
@@ -362,7 +365,16 @@ export function AgentControlCenterTab({
       )}
 
       {/* React Flow Interactive Orchestration Graph */}
-      <div className="h-[340px] w-full overflow-hidden rounded-md border border-[#252A32] bg-[#08090B]">
+      <div
+        role="region"
+        aria-label="Multi-agent orchestration workflow diagram"
+        className="h-[340px] w-full overflow-hidden rounded-md border border-[#252A32] bg-[#08090B]"
+      >
+        <p className="sr-only">
+          Mastermind status: {getEffectiveStatus('mastermind')}. Workhorse status:{' '}
+          {getEffectiveStatus('workhorse')}. Devil&apos;s Advocate status:{' '}
+          {getEffectiveStatus('devils_advocate')}.
+        </p>
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -439,13 +451,17 @@ export function AgentControlCenterTab({
                       ) : null}
                       <div className="grid gap-3 lg:grid-cols-2">
                         <div>
-                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">Input Context</div>
+                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">
+                            Input Context
+                          </div>
                           <pre className="max-h-48 overflow-auto rounded border border-[#252A32] bg-[#13161B] p-2.5 font-mono text-[11px] text-[#9299A4]">
                             {JSON.stringify(ex.input, null, 2)}
                           </pre>
                         </div>
                         <div>
-                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">Structured Output</div>
+                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">
+                            Structured Output
+                          </div>
                           <pre className="max-h-48 overflow-auto rounded border border-[#252A32] bg-[#13161B] p-2.5 font-mono text-[11px] text-[#9299A4]">
                             {JSON.stringify(ex.output || {}, null, 2)}
                           </pre>
