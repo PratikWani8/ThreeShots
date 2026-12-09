@@ -24,7 +24,8 @@ export function ForgotPasswordPage() {
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-6">
           <h1 className="text-lg font-semibold tracking-tight">Reset password</h1>
           <p className="mt-1 text-xs text-[#9299A4]">
-            Enter your account email. In self-hosted environments without SMTP configured, contact your platform administrator.
+            Enter your account email. In self-hosted environments without SMTP configured, contact
+            your platform administrator.
           </p>
 
           {submitted ? (
@@ -34,13 +35,17 @@ export function ForgotPasswordPage() {
                 Request recorded
               </div>
               <p className="mt-1 text-[#9299A4]">
-                If an account exists for <span className="text-[#F5F5F5]">{email}</span> and email delivery is enabled, instructions have been queued.
+                If an account exists for <span className="text-[#F5F5F5]">{email}</span> and email
+                delivery is enabled, instructions have been queued.
               </p>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               <div>
-                <label htmlFor="forgot-email" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="forgot-email"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Account Email
                 </label>
                 <input
