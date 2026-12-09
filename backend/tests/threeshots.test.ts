@@ -6,7 +6,10 @@ import { createApp } from '../src/app.js';
 import { connectDB, disconnectDB } from '../src/config/db.js';
 import { runSeed } from '../src/scripts/seed.js';
 import { env } from '../src/config/env.js';
-import { validateSchedule, runDeterministicAudit } from '../src/orchestration/deterministicValidator.js';
+import {
+  validateSchedule,
+  runDeterministicAudit,
+} from '../src/orchestration/deterministicValidator.js';
 import { orchestrateEventPlan } from '../src/orchestration/orchestrator.js';
 import { runSimulationOrchestration } from '../src/orchestration/simulationOrchestrator.js';
 import { LLMTransport } from '../src/agents/groqClient.js';
