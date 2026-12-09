@@ -27,21 +27,21 @@ const createEventFormSchema = z.object({
   date: z.string().min(4, 'Event date is required'),
   startTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:mm format'),
   endTime: z.string().regex(/^\d{2}:\d{2}$/, 'Use HH:mm format'),
-  durationHours: z.coerce.number().min(0.5).max(168),
+  durationHours: z.number().min(0.5).max(168),
   location: z.string().min(2, 'Location is required'),
-  isOutdoor: z.boolean().default(false),
-  guestCount: z.coerce.number().int().min(1, 'At least 1 guest required'),
+  isOutdoor: z.boolean(),
+  guestCount: z.number().int().min(1, 'At least 1 guest required'),
   description: z.string().min(10, 'Provide at least 10 characters describing the event'),
-  style: z.string().optional().default(''),
-  activitiesText: z.string().optional().default(''),
-  catering: z.string().optional().default(''),
-  venue: z.string().optional().default(''),
-  equipmentText: z.string().optional().default(''),
-  special: z.string().optional().default(''),
-  budget: z.coerce.number().min(100, 'Enter a valid total budget'),
-  currency: z.string().min(3).max(6).default('INR'),
-  budgetPrioritiesText: z.string().optional().default('Venue, Catering'),
-  emergencyReservePercent: z.coerce.number().min(0).max(50).default(10),
+  style: z.string().optional(),
+  activitiesText: z.string().optional(),
+  catering: z.string().optional(),
+  venue: z.string().optional(),
+  equipmentText: z.string().optional(),
+  special: z.string().optional(),
+  budget: z.number().min(100, 'Enter a valid total budget'),
+  currency: z.string().min(3).max(6),
+  budgetPrioritiesText: z.string().optional(),
+  emergencyReservePercent: z.number().min(0).max(50),
 });
 
 type FormValues = z.infer<typeof createEventFormSchema>;
@@ -110,20 +110,20 @@ export function CreateEventPage() {
         guestCount: data.guestCount,
         budget: data.budget,
         currency: data.currency,
-        style: data.style,
+        style: data.style || '',
         requirements: {
-          activities: data.activitiesText
+          activities: (data.activitiesText || '')
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
-          catering: data.catering,
-          venue: data.venue,
-          equipment: data.equipmentText
+          catering: data.catering || '',
+          venue: data.venue || '',
+          equipment: (data.equipmentText || '')
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
-          special: data.special,
-          budgetPriorities: data.budgetPrioritiesText
+          special: data.special || '',
+          budgetPriorities: (data.budgetPrioritiesText || '')
             .split(',')
             .map((s) => s.trim())
             .filter(Boolean),
@@ -150,17 +150,13 @@ export function CreateEventPage() {
   };
 
   return (
-    <AppLayout
-      breadcrumbs={[
-        { label: 'Operations', to: '/dashboard' },
-        { label: 'Create Event' },
-      ]}
-    >
+    <AppLayout breadcrumbs={[{ label: 'Operations', to: '/dashboard' }, { label: 'Create Event' }]}>
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
           <h1 className="text-xl font-semibold tracking-tight">Create New Event</h1>
           <p className="mt-1 text-xs text-[#9299A4]">
-            Define operational constraints and submit to Mastermind, Workhorse, and Devil&apos;s Advocate.
+            Define operational constraints and submit to Mastermind, Workhorse, and Devil&apos;s
+            Advocate.
           </p>
         </div>
 
@@ -170,6 +166,7 @@ export function CreateEventPage() {
             <button
               key={label}
               type="button"
+              aria-current={idx === step ? 'step' : undefined}
               onClick={() => {
                 if (idx < step) setStep(idx);
               }}
@@ -203,7 +200,10 @@ export function CreateEventPage() {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="ev-name" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-name"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Event Name
                   </label>
                   <input
@@ -221,7 +221,10 @@ export function CreateEventPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="ev-category" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-category"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Category
                   </label>
                   <select
@@ -240,7 +243,10 @@ export function CreateEventPage() {
 
               <div className="grid gap-4 sm:grid-cols-4">
                 <div className="sm:col-span-2">
-                  <label htmlFor="ev-date" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-date"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Event Date
                   </label>
                   <input
@@ -251,7 +257,10 @@ export function CreateEventPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="ev-start" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-start"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Start Time
                   </label>
                   <input
@@ -262,7 +271,10 @@ export function CreateEventPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="ev-end" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-end"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     End Time
                   </label>
                   <input
@@ -276,7 +288,10 @@ export function CreateEventPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="ev-location" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-location"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Location / City
                   </label>
                   <input
@@ -294,21 +309,28 @@ export function CreateEventPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="ev-duration" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-duration"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Duration (Hours)
                   </label>
                   <input
                     id="ev-duration"
                     type="number"
                     step="0.5"
-                    {...register('durationHours')}
+                    {...register('durationHours', { valueAsNumber: true })}
                     className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 text-xs focus:border-[#8AA4FF]"
                   />
                 </div>
               </div>
 
               <label className="flex items-center gap-2 text-xs text-[#9299A4]">
-                <input type="checkbox" {...register('isOutdoor')} className="h-3.5 w-3.5 rounded border-[#252A32]" />
+                <input
+                  type="checkbox"
+                  {...register('isOutdoor')}
+                  className="h-3.5 w-3.5 rounded border-[#252A32]"
+                />
                 Outdoor venue (enables weather contingency assessment)
               </label>
             </div>
@@ -318,14 +340,17 @@ export function CreateEventPage() {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="ev-guests" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-guests"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Estimated Guests
                   </label>
                   <input
                     id="ev-guests"
                     type="number"
                     aria-invalid={Boolean(errors.guestCount)}
-                    {...register('guestCount')}
+                    {...register('guestCount', { valueAsNumber: true })}
                     className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 text-xs focus:border-[#8AA4FF]"
                   />
                   {errors.guestCount && (
@@ -335,7 +360,10 @@ export function CreateEventPage() {
                   )}
                 </div>
                 <div>
-                  <label htmlFor="ev-style" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-style"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Preferred Style
                   </label>
                   <input
@@ -348,7 +376,10 @@ export function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="ev-description" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-description"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Event Description
                 </label>
                 <textarea
@@ -367,7 +398,10 @@ export function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="ev-activities" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-activities"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Activities (comma-separated)
                 </label>
                 <input
@@ -380,7 +414,10 @@ export function CreateEventPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="ev-catering" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-catering"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Catering Requirements
                   </label>
                   <input
@@ -391,7 +428,10 @@ export function CreateEventPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="ev-venue" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-venue"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Venue Requirements
                   </label>
                   <input
@@ -404,7 +444,10 @@ export function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="ev-equipment" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-equipment"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Equipment Requirements (comma-separated)
                 </label>
                 <input
@@ -416,7 +459,10 @@ export function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="ev-special" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-special"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Special Requirements / Constraints
                 </label>
                 <input
@@ -433,14 +479,17 @@ export function CreateEventPage() {
             <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-3">
                 <div className="sm:col-span-2">
-                  <label htmlFor="ev-budget" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-budget"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Total Available Budget
                   </label>
                   <input
                     id="ev-budget"
                     type="number"
                     aria-invalid={Boolean(errors.budget)}
-                    {...register('budget')}
+                    {...register('budget', { valueAsNumber: true })}
                     className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 text-xs font-mono focus:border-[#8AA4FF]"
                   />
                   {errors.budget && (
@@ -451,7 +500,10 @@ export function CreateEventPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="ev-currency" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                  <label
+                    htmlFor="ev-currency"
+                    className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                  >
                     Currency
                   </label>
                   <select
@@ -468,7 +520,10 @@ export function CreateEventPage() {
               </div>
 
               <div>
-                <label htmlFor="ev-reserve" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-reserve"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Emergency Reserve Preference (%)
                 </label>
                 <input
@@ -476,16 +531,23 @@ export function CreateEventPage() {
                   type="number"
                   min={0}
                   max={50}
-                  {...register('emergencyReservePercent')}
+                  {...register('emergencyReservePercent', { valueAsNumber: true })}
                   className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 text-xs font-mono focus:border-[#8AA4FF]"
                 />
                 <p className="mt-1 text-[11px] text-[#8D96A5]">
-                  Reserve allocated: {formatCurrency((values.budget || 0) * ((values.emergencyReservePercent || 0) / 100), values.currency)}
+                  Reserve allocated:{' '}
+                  {formatCurrency(
+                    (values.budget || 0) * ((values.emergencyReservePercent || 0) / 100),
+                    values.currency
+                  )}
                 </p>
               </div>
 
               <div>
-                <label htmlFor="ev-priorities" className="mb-1.5 block text-xs font-medium text-[#9299A4]">
+                <label
+                  htmlFor="ev-priorities"
+                  className="mb-1.5 block text-xs font-medium text-[#9299A4]"
+                >
                   Budget Priorities (comma-separated)
                 </label>
                 <input
@@ -503,7 +565,8 @@ export function CreateEventPage() {
                 <div>
                   <div className="text-sm font-semibold text-[#F5F5F5]">{values.name}</div>
                   <div className="text-[#9299A4]">
-                    {values.category} · {values.location} {values.isOutdoor ? '(Outdoor)' : '(Indoor)'}
+                    {values.category} · {values.location}{' '}
+                    {values.isOutdoor ? '(Outdoor)' : '(Indoor)'}
                   </div>
                 </div>
                 <button
@@ -529,7 +592,8 @@ export function CreateEventPage() {
                 <div className="rounded border border-[#252A32] bg-[#191D23] p-3">
                   <div className="text-[#8D96A5]">Total Budget</div>
                   <div className="mt-1 font-mono font-medium">
-                    {formatCurrency(values.budget, values.currency)} ({values.emergencyReservePercent}% reserve)
+                    {formatCurrency(values.budget, values.currency)} (
+                    {values.emergencyReservePercent}% reserve)
                   </div>
                 </div>
               </div>
