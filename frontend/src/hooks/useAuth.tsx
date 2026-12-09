@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { User } from '../types';
+import { User, UserRole } from '../types';
 import { apiRequest, clearStoredToken, getStoredToken, setStoredToken } from '../services/api';
 import { disconnectSocket } from '../services/socket';
 
@@ -7,6 +7,7 @@ interface AuthContextValue {
   user: User | null;
   loading: boolean;
   login: (email: string, password: string, remember?: boolean) => Promise<User>;
+  quickLogin: (role: UserRole) => Promise<User>;
   register: (name: string, email: string, password: string) => Promise<User>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
@@ -50,6 +51,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return data.user;
   };
 
+  const quickLogin = async (role: UserRole): Promise<User> => {
+    const configuredPass =
+      role === 'admin'
+        ? import.meta.env.VITE_DEMO_ADMIN_PASSWORD
+        : import.meta.env.VITE_DEMO_ORGANIZER_PASSWORD;
+
+    if (configuredPass) {
+      const email = role === 'admin' ? 'admin@threeshots.demo' : 'organizer@threeshots.demo';
+      return login(email, configuredPass, true);
+    }
+
+    const data = await apiRequest<{ token: string; user: User }>('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ role }),
+    });
+    setStoredToken(data.token, true);
+    setUser(data.user);
+    return data.user;
+  };
+
   const register = async (name: string, email: string, password: string): Promise<User> => {
     const data = await apiRequest<{ token: string; user: User }>('/api/auth/register', {
       method: 'POST',
@@ -75,7 +96,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, quickLogin, register, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );
