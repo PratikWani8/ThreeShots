@@ -2,13 +2,7 @@ import mongoose, { Schema, Document, Types } from 'mongoose';
 
 export type AgentType = 'mastermind' | 'workhorse' | 'devils_advocate';
 export type AgentExecutionStatus =
-  | 'idle'
-  | 'thinking'
-  | 'executing'
-  | 'reviewing'
-  | 'waiting'
-  | 'completed'
-  | 'failed';
+  'idle' | 'thinking' | 'executing' | 'reviewing' | 'waiting' | 'completed' | 'failed';
 
 export interface IAgentExecution extends Document {
   eventId: Types.ObjectId;
@@ -58,4 +52,7 @@ const agentExecutionSchema = new Schema<IAgentExecution>(
 agentExecutionSchema.index({ eventId: 1, createdAt: -1 });
 agentExecutionSchema.index({ eventId: 1, agentType: 1, createdAt: -1 });
 
-export const AgentExecution = mongoose.model<IAgentExecution>('AgentExecution', agentExecutionSchema);
+export const AgentExecution = mongoose.model<IAgentExecution>(
+  'AgentExecution',
+  agentExecutionSchema
+);
