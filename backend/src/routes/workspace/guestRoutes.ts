@@ -51,7 +51,7 @@ router.patch(
       const guest = await Guest.findOneAndUpdate(
         { _id: req.params.guestId, eventId: req.eventDoc!._id },
         data,
-        { new: true }
+        { returnDocument: 'after' }
       );
       if (!guest) {
         res.status(404).json({ error: 'Guest not found' });
@@ -64,46 +64,49 @@ router.patch(
   }
 );
 
-router.post('/guests/check-in', async (req: EventScopedRequest, res: Response, next: NextFunction) => {
-  try {
-    const { invitationId } = checkInSchema.parse(req.body);
-    const guest = await Guest.findOne({
-      eventId: req.eventDoc!._id,
-      invitationId: invitationId.trim(),
-    });
-
-    if (!guest) {
-      res.status(404).json({ error: 'Invalid QR invitation ID for this event' });
-      return;
-    }
-
-    if (guest.checkInStatus === 'checked_in') {
-      res.status(409).json({
-        error: `Duplicate check-in blocked: ${guest.name} already checked in at ${guest.checkedInAt?.toISOString()}`,
-        guest,
+router.post(
+  '/guests/check-in',
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const { invitationId } = checkInSchema.parse(req.body);
+      const guest = await Guest.findOne({
+        eventId: req.eventDoc!._id,
+        invitationId: invitationId.trim(),
       });
-      return;
+
+      if (!guest) {
+        res.status(404).json({ error: 'Invalid QR invitation ID for this event' });
+        return;
+      }
+
+      if (guest.checkInStatus === 'checked_in') {
+        res.status(409).json({
+          error: `Duplicate check-in blocked: ${guest.name} already checked in at ${guest.checkedInAt?.toISOString()}`,
+          guest,
+        });
+        return;
+      }
+
+      guest.checkInStatus = 'checked_in';
+      guest.checkedInAt = new Date();
+      if (guest.rsvpStatus === 'invited' || guest.rsvpStatus === 'pending') {
+        guest.rsvpStatus = 'confirmed';
+      }
+      await guest.save();
+
+      await logActivity({
+        eventId: req.eventDoc!._id,
+        userId: req.user!.id,
+        actor: req.user!.name,
+        action: 'GUEST_CHECKED_IN',
+        details: `Checked in ${guest.name} (${guest.invitationId}).`,
+      });
+
+      res.json({ guest, message: `${guest.name} checked in successfully` });
+    } catch (err) {
+      next(err);
     }
-
-    guest.checkInStatus = 'checked_in';
-    guest.checkedInAt = new Date();
-    if (guest.rsvpStatus === 'invited' || guest.rsvpStatus === 'pending') {
-      guest.rsvpStatus = 'confirmed';
-    }
-    await guest.save();
-
-    await logActivity({
-      eventId: req.eventDoc!._id,
-      userId: req.user!.id,
-      actor: req.user!.name,
-      action: 'GUEST_CHECKED_IN',
-      details: `Checked in ${guest.name} (${guest.invitationId}).`,
-    });
-
-    res.json({ guest, message: `${guest.name} checked in successfully` });
-  } catch (err) {
-    next(err);
   }
-});
+);
 
 export default router;
