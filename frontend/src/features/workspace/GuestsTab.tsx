@@ -7,13 +7,16 @@ import { EventItem, GuestItem } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { MetricCard } from '../../components/ui/MetricCard';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Modal } from '../../components/ui/Modal';
 
 export function GuestsTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
   const [qrGuest, setQrGuest] = useState<GuestItem | null>(null);
   const [scanCode, setScanCode] = useState('');
-  const [checkInMsg, setCheckInMsg] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
+  const [checkInMsg, setCheckInMsg] = useState<{ tone: 'success' | 'error'; text: string } | null>(
+    null
+  );
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,7 +52,13 @@ export function GuestsTab({ event }: { event: EventItem }) {
   });
 
   const rsvpMutation = useMutation({
-    mutationFn: ({ guestId, rsvpStatus }: { guestId: string; rsvpStatus: GuestItem['rsvpStatus'] }) =>
+    mutationFn: ({
+      guestId,
+      rsvpStatus,
+    }: {
+      guestId: string;
+      rsvpStatus: GuestItem['rsvpStatus'];
+    }) =>
       apiRequest(`/api/events/${event._id}/guests/${guestId}`, {
         method: 'PATCH',
         body: JSON.stringify({ rsvpStatus }),
@@ -101,6 +110,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
           >
             <ScanLine className="h-4 w-4 text-[#8AA4FF]" />
             <input
+              aria-label="QR Invitation ID"
               value={scanCode}
               onChange={(e) => setScanCode(e.target.value)}
               placeholder="Scan or paste QR Invitation ID (e.g. TS-DEMO-ANANYA01)"
@@ -156,13 +166,27 @@ export function GuestsTab({ event }: { event: EventItem }) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
               <tr>
-                <th className="px-4 py-2.5">Guest</th>
-                <th className="px-4 py-2.5">Group</th>
-                <th className="px-4 py-2.5">RSVP</th>
-                <th className="px-4 py-2.5">Dietary / Access</th>
-                <th className="px-4 py-2.5">Invitation ID</th>
-                <th className="px-4 py-2.5">Check-In</th>
-                <th className="px-4 py-2.5 text-right">QR</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Guest
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Group
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  RSVP
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Dietary / Access
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Invitation ID
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Check-In
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  QR
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252A32]">
@@ -192,9 +216,13 @@ export function GuestsTab({ event }: { event: EventItem }) {
                     </select>
                   </td>
                   <td className="px-4 py-3 text-[11px] text-[#9299A4]">
-                    {[g.dietaryRequirements, g.accessibilityRequirements].filter(Boolean).join(' · ') || 'None'}
+                    {[g.dietaryRequirements, g.accessibilityRequirements]
+                      .filter(Boolean)
+                      .join(' · ') || 'None'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#8AA4FF]">{g.invitationId}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-[#8AA4FF]">
+                    {g.invitationId}
+                  </td>
                   <td className="px-4 py-3">
                     <StatusBadge
                       label={g.checkInStatus === 'checked_in' ? 'Checked In' : 'Pending'}
@@ -219,77 +247,94 @@ export function GuestsTab({ event }: { event: EventItem }) {
       )}
 
       {/* Add Guest Modal */}
-      {showAdd && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              addMutation.mutate();
-            }}
-            className="w-full max-w-md space-y-3 rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs"
-          >
-            <h3 className="text-sm font-semibold">Register Guest</h3>
-            <input
-              required
-              placeholder="Full name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <input
-              type="email"
-              required
-              placeholder="Email address"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <input
-              placeholder="Group (VIP, Speakers, General, Crew)"
-              value={group}
-              onChange={(e) => setGroup(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <input
-              placeholder="Dietary requirements"
-              value={dietary}
-              onChange={(e) => setDietary(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <input
-              placeholder="Accessibility requirements"
-              value={accessibility}
-              onChange={(e) => setAccessibility(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-            />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={addMutation.isPending}
-                className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
-              >
-                Create Invitation
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+      <Modal open={showAdd} onClose={() => setShowAdd(false)} labelledBy="add-guest-title">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            addMutation.mutate();
+          }}
+          className="space-y-3"
+        >
+          <h3 id="add-guest-title" className="text-sm font-semibold">
+            Register Guest
+          </h3>
+          <input
+            aria-label="Guest full name"
+            required
+            placeholder="Full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <input
+            aria-label="Guest email address"
+            type="email"
+            required
+            placeholder="Email address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <input
+            aria-label="Guest group"
+            placeholder="Group (VIP, Speakers, General, Crew)"
+            value={group}
+            onChange={(e) => setGroup(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <input
+            aria-label="Dietary requirements"
+            placeholder="Dietary requirements"
+            value={dietary}
+            onChange={(e) => setDietary(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <input
+            aria-label="Accessibility requirements"
+            placeholder="Accessibility requirements"
+            value={accessibility}
+            onChange={(e) => setAccessibility(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={addMutation.isPending}
+              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+            >
+              Create Invitation
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* QR Pass Modal */}
-      {qrGuest && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-xs rounded-md border border-[#252A32] bg-[#13161B] p-6 text-center text-xs">
-            <div className="text-sm font-semibold text-[#F5F5F5]">{qrGuest.name}</div>
+      <Modal
+        open={Boolean(qrGuest)}
+        onClose={() => setQrGuest(null)}
+        labelledBy="qr-pass-title"
+        maxWidthClass="max-w-xs"
+      >
+        {qrGuest && (
+          <div className="text-center">
+            <h3 id="qr-pass-title" className="text-sm font-semibold text-[#F5F5F5]">
+              {qrGuest.name}
+            </h3>
             <div className="mt-0.5 text-[#9299A4]">{event.name}</div>
             <div className="my-4 inline-block rounded bg-white p-3">
-              <QRCodeSVG value={qrGuest.invitationId} size={160} />
+              <QRCodeSVG
+                value={qrGuest.invitationId}
+                size={160}
+                role="img"
+                aria-label={`QR invitation code for ${qrGuest.name}: ${qrGuest.invitationId}`}
+              />
             </div>
             <div className="font-mono text-xs text-[#8AA4FF]">{qrGuest.invitationId}</div>
             <div className="mt-4 flex justify-center gap-2">
@@ -312,8 +357,8 @@ export function GuestsTab({ event }: { event: EventItem }) {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 }
