@@ -9,7 +9,8 @@ export interface User {
 }
 
 export type EventStatus = 'draft' | 'planning' | 'planned' | 'active' | 'completed';
-export type VerificationStatus = 'unverified' | 'in_progress' | 'verified' | 'requires_manual_review';
+export type VerificationStatus =
+  'unverified' | 'in_progress' | 'verified' | 'requires_manual_review';
 
 export interface VenueLayoutElement {
   id: string;
@@ -73,7 +74,8 @@ export interface EventItem {
 }
 
 export type AgentType = 'mastermind' | 'workhorse' | 'devils_advocate';
-export type AgentStatus = 'idle' | 'thinking' | 'executing' | 'reviewing' | 'waiting' | 'completed' | 'failed';
+export type AgentStatus =
+  'idle' | 'thinking' | 'executing' | 'reviewing' | 'waiting' | 'completed' | 'failed';
 
 export interface AgentExecutionItem {
   _id: string;
