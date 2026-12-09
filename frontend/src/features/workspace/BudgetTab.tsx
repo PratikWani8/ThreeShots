@@ -1,6 +1,15 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
+} from 'recharts';
 import { Plus, Sliders, Check, X, AlertCircle } from 'lucide-react';
 import { apiRequest, ApiError } from '../../services/api';
 import { BudgetCategoryItem, BudgetDoc, EventItem } from '../../types';
@@ -56,11 +65,15 @@ export function BudgetTab({ event }: { event: EventItem }) {
       setErrorMsg(null);
       queryClient.invalidateQueries({ queryKey: ['event', event._id] });
     },
-    onError: (err) => setErrorMsg(err instanceof ApiError ? err.message : 'Budget validation failed'),
+    onError: (err) =>
+      setErrorMsg(err instanceof ApiError ? err.message : 'Budget validation failed'),
   });
 
   const optimizeMutation = useMutation({
-    mutationFn: (payload: { action: 'propose' | 'approve' | 'reject'; targetTotalBudget?: number }) =>
+    mutationFn: (payload: {
+      action: 'propose' | 'approve' | 'reject';
+      targetTotalBudget?: number;
+    }) =>
       apiRequest(`/api/events/${event._id}/budget/optimize`, {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -83,22 +96,32 @@ export function BudgetTab({ event }: { event: EventItem }) {
   return (
     <div className="space-y-5">
       {errorMsg && (
-        <div className="flex items-center gap-2 rounded border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]">
-          <AlertCircle className="h-4 w-4 shrink-0" />
+        <div
+          role="alert"
+          aria-live="assertive"
+          className="flex items-center gap-2 rounded border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Top Financial KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <MetricCard label="Total Budget" value={formatCurrency(budget.totalBudget, budget.currency)} />
+        <MetricCard
+          label="Total Budget"
+          value={formatCurrency(budget.totalBudget, budget.currency)}
+        />
         <MetricCard
           label="Allocated"
           value={formatCurrency(budget.allocatedBudget, budget.currency)}
           tone={budget.allocatedBudget > budget.totalBudget ? 'danger' : 'accent'}
           subtext={`Unallocated: ${formatCurrency(unallocated, budget.currency)}`}
         />
-        <MetricCard label="Estimated Expenses" value={formatCurrency(budget.estimatedExpenses, budget.currency)} />
+        <MetricCard
+          label="Estimated Expenses"
+          value={formatCurrency(budget.estimatedExpenses, budget.currency)}
+        />
         <MetricCard
           label="Actual Expenses"
           value={formatCurrency(budget.actualExpenses, budget.currency)}
@@ -146,7 +169,9 @@ export function BudgetTab({ event }: { event: EventItem }) {
                 <div className="font-medium text-[#F5F5F5]">{p.category}</div>
                 <div className="mt-1 font-mono text-[11px] text-[#9299A4]">
                   {formatCurrency(p.currentAllocated, budget.currency)} →{' '}
-                  <span className="text-[#55C995]">{formatCurrency(p.proposedAllocated, budget.currency)}</span>
+                  <span className="text-[#55C995]">
+                    {formatCurrency(p.proposedAllocated, budget.currency)}
+                  </span>
                 </div>
               </div>
             ))}
@@ -161,10 +186,22 @@ export function BudgetTab({ event }: { event: EventItem }) {
             Allocated vs Actual by Category
           </h3>
           <div className="h-72" role="region" aria-label="Allocated versus actual budget bar chart">
+            <p className="sr-only">
+              Total allocated: {formatCurrency(budget.allocatedBudget, budget.currency)}; actual
+              expenses: {formatCurrency(budget.actualExpenses, budget.currency)}.
+            </p>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={budget.categories}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#252A32" />
-                <XAxis dataKey="category" stroke="#9299A4" fontSize={10} interval={0} angle={-20} textAnchor="end" height={60} />
+                <XAxis
+                  dataKey="category"
+                  stroke="#9299A4"
+                  fontSize={10}
+                  interval={0}
+                  angle={-20}
+                  textAnchor="end"
+                  height={60}
+                />
                 <YAxis stroke="#9299A4" fontSize={11} />
                 <Tooltip
                   contentStyle={{
@@ -310,12 +347,24 @@ export function BudgetTab({ event }: { event: EventItem }) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
               <tr>
-                <th className="px-4 py-2.5">Category</th>
-                <th className="px-4 py-2.5">Allocated</th>
-                <th className="px-4 py-2.5">Estimated</th>
-                <th className="px-4 py-2.5">Actual</th>
-                <th className="px-4 py-2.5">Source</th>
-                <th className="px-4 py-2.5">Notes</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Category
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Allocated
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Estimated
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Actual
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Source
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Notes
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252A32]">
@@ -381,7 +430,9 @@ export function BudgetTab({ event }: { event: EventItem }) {
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-[11px] text-[#8D96A5]">{formatDateShort(exp.date)}</span>
-                  <span className="font-mono text-[#F5F5F5]">{formatCurrency(exp.amount, budget.currency)}</span>
+                  <span className="font-mono text-[#F5F5F5]">
+                    {formatCurrency(exp.amount, budget.currency)}
+                  </span>
                 </div>
               </div>
             ))}
