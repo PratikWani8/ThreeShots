@@ -72,7 +72,11 @@ const categorySchema = new Schema<IBudgetCategoryItem>(
     allocated: { type: Number, required: true, min: 0, default: 0 },
     estimated: { type: Number, required: true, min: 0, default: 0 },
     actual: { type: Number, required: true, min: 0, default: 0 },
-    priceSource: { type: String, enum: ['user_provided', 'verified_external', 'ai_estimate'], default: 'ai_estimate' },
+    priceSource: {
+      type: String,
+      enum: ['user_provided', 'verified_external', 'ai_estimate'],
+      default: 'ai_estimate',
+    },
     flexible: { type: Boolean, default: true },
     notes: { type: String, default: '' },
   },
@@ -85,7 +89,11 @@ const expenseSchema = new Schema<IExpenseItem>(
     category: { type: String, enum: BUDGET_CATEGORIES, required: true },
     title: { type: String, required: true },
     amount: { type: Number, required: true, min: 0 },
-    priceSource: { type: String, enum: ['user_provided', 'verified_external', 'ai_estimate'], default: 'user_provided' },
+    priceSource: {
+      type: String,
+      enum: ['user_provided', 'verified_external', 'ai_estimate'],
+      default: 'user_provided',
+    },
     date: { type: Date, default: Date.now },
     notes: { type: String },
   },
@@ -94,7 +102,13 @@ const expenseSchema = new Schema<IExpenseItem>(
 
 const budgetSchema = new Schema<IBudget>(
   {
-    eventId: { type: Schema.Types.ObjectId, ref: 'Event', required: true, unique: true, index: true },
+    eventId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Event',
+      required: true,
+      unique: true,
+      index: true,
+    },
     currency: { type: String, default: 'INR' },
     totalBudget: { type: Number, required: true, min: 0 },
     allocatedBudget: { type: Number, default: 0, min: 0 },
