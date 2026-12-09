@@ -85,14 +85,18 @@ router.patch(
   async (req: AuthenticatedRequest, res: Response, next: NextFunction) => {
     try {
       const { role } = updateUserRoleSchema.parse(req.body);
-      const targetUserId = Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId;
+      const targetUserId = Array.isArray(req.params.userId)
+        ? req.params.userId[0]
+        : req.params.userId;
       if (targetUserId === req.user!.id) {
         res.status(400).json({ error: 'Cannot change your own role' });
         return;
       }
-      const updated = await User.findByIdAndUpdate(targetUserId, { role }, { new: true }).select(
-        'name email role isDemo createdAt'
-      );
+      const updated = await User.findByIdAndUpdate(
+        targetUserId,
+        { role },
+        { returnDocument: 'after' }
+      ).select('name email role isDemo createdAt');
       if (!updated) {
         res.status(404).json({ error: 'User not found' });
         return;
