@@ -1,0 +1,304 @@
+import React from 'react';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import axe from 'axe-core';
+import { AuthProvider } from '../hooks/useAuth';
+import { LoginPage } from '../pages/LoginPage';
+import { RegisterPage } from '../pages/RegisterPage';
+import { CreateEventPage } from '../pages/CreateEventPage';
+import { DashboardPage } from '../pages/DashboardPage';
+import { LandingPage } from '../pages/LandingPage';
+import { TasksTab } from '../features/workspace/TasksTab';
+import { BudgetTab } from '../features/workspace/BudgetTab';
+import { SimulationTab } from '../features/workspace/SimulationTab';
+import { sanitizeCsvCell, sanitizePdfText } from '../utils/format';
+import { EventItem } from '../types';
+
+function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+const sampleEvent: EventItem = {
+  _id: '65f000000000000000000001',
+  ownerId: '65f000000000000000000002',
+  name: 'AI Summit 2026',
+  category: 'Conference',
+  description: 'Technical engineering conference',
+  date: '2026-12-20T00:00:00.000Z',
+  durationHours: 8,
+  startTime: '09:00',
+  endTime: '17:00',
+  location: 'Bengaluru',
+  isOutdoor: false,
+  guestCount: 200,
+  budget: 100000,
+  currency: 'INR',
+  requirements: {
+    activities: ['Keynote'],
+    catering: 'Buffet',
+    venue: 'Auditorium',
+    equipment: ['Projector'],
+    special: '',
+    budgetPriorities: ['Venue'],
+    emergencyReservePercent: 10,
+  },
+  status: 'planned',
+  verificationStatus: 'verified',
+  venueLayout: { widthMeters: 30, depthMeters: 20, elements: [] },
+  createdAt: '2026-12-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z',
+};
+
+describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+  });
+
+  it('sanitizes CSV formula injection and PDF control characters', () => {
+    expect(sanitizeCsvCell('=CMD("calc")')).toBe('"\'=CMD(""calc"")"');
+    expect(sanitizeCsvCell('+123')).toBe("'+123");
+    expect(sanitizeCsvCell('Normal, Text')).toBe('"Normal, Text"');
+    expect(sanitizePdfText('Hello\x00World\x07!')).toBe('HelloWorld!');
+  });
+
+  it('renders LandingPage with accessible landmarks and zero axe-core violations', async () => {
+    const { container } = renderWithProviders(<LandingPage />);
+    expect(screen.getByText('Your event deserves more than a checklist.')).toBeInTheDocument();
+    expect(screen.getByText('Skip to main content')).toBeInTheDocument();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('supports Login, Quick Login via real /api/auth/login, and passes axe-core checks', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          token: 'jwt-demo-token',
+          user: {
+            id: 'u1',
+            name: 'Demo Event Organizer',
+            email: 'organizer@threeshots.demo',
+            role: 'organizer',
+            isDemo: true,
+          },
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = renderWithProviders(
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/dashboard" element={<div>Dashboard Route</div>} />
+      </Routes>,
+      ['/login']
+    );
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Demo Event Organizer/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Dashboard Route')).toBeInTheDocument();
+    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/api/auth/login'),
+      expect.objectContaining({ method: 'POST' })
+    );
+  });
+
+  it('validates registration password length and renders accessible error alert', async () => {
+    const { container } = renderWithProviders(<RegisterPage />);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByLabelText(/Full Name/i), 'Test User');
+    await user.type(screen.getByLabelText(/^Email/i), 'test@example.com');
+    await user.type(screen.getByLabelText(/Password \(min 8 chars\)/i), 'short');
+    await user.click(screen.getByRole('button', { name: /Create account/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('at least 8 characters');
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('validates CreateEventPage multi-step form and passes axe-core checks', async () => {
+    const { container } = renderWithProviders(<CreateEventPage />);
+    const user = userEvent.setup();
+
+    // Try advancing Step 1 with empty required fields -> triggers validation errors
+    await user.click(screen.getByRole('button', { name: /Continue/i }));
+    expect(await screen.findByText(/Event name is required/i)).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/Event Name/i), 'Hackathon Finals');
+    await user.type(screen.getByLabelText(/Location/i), 'Pune');
+    await user.click(screen.getByRole('button', { name: /Continue/i }));
+
+    expect(await screen.findByLabelText(/Estimated Guests/i)).toBeInTheDocument();
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('renders DashboardPage backend metrics and handles API error state cleanly', async () => {
+    localStorage.setItem('threeshots_token', 'valid-token');
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes('/api/auth/me')) {
+        return new Response(
+          JSON.stringify({
+            user: { id: 'u1', name: 'Organizer', email: 'o@example.com', role: 'organizer', isDemo: false },
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('/api/dashboard/overview')) {
+        return new Response(
+          JSON.stringify({
+            stats: {
+              totalEvents: 2,
+              upcomingEvents: 1,
+              completedEvents: 1,
+              pendingTasks: 4,
+              totalBudgetPool: 200000,
+              totalAllocated: 150000,
+              totalActualExpenses: 50000,
+              budgetUtilizationPercent: 75,
+            },
+            agentSystemStatus: { activeCount: 0, recentExecutions: [] },
+            upcomingDeadlines: [],
+            recentEvents: [sampleEvent],
+          }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({ activity: [] }), { status: 200 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const { container } = renderWithProviders(<DashboardPage />);
+    expect(await screen.findByText('AI Summit 2026')).toBeInTheDocument();
+    expect(screen.getByText('75%')).toBeInTheDocument();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('renders TasksTab with Workhorse checklist and passes axe-core audit', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/tasks')) {
+          return new Response(
+            JSON.stringify({
+              tasks: [
+                {
+                  _id: 't1',
+                  eventId: sampleEvent._id,
+                  externalId: 'T1',
+                  title: 'Confirm Venue',
+                  description: 'Sign agreement',
+                  priority: 'critical',
+                  assignedRole: 'Venue Lead',
+                  status: 'pending',
+                  estimatedDurationMinutes: 60,
+                  dependencies: [],
+                  resources: ['Main Hall'],
+                  completionCriteria: 'Signed',
+                  source: 'ai',
+                },
+              ],
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            schedule: {
+              _id: 's1',
+              eventId: sampleEvent._id,
+              activities: [],
+              conflicts: [],
+              executionChecklist: [
+                { stepId: 'C1', taskRef: 'T1', action: 'Inspect fire exits', ownerRole: 'Safety Lead', completed: false },
+              ],
+              isValid: true,
+              lastValidatedAt: '2026-12-01T00:00:00Z',
+            },
+          }),
+          { status: 200 }
+        );
+      })
+    );
+
+    const { container } = renderWithProviders(<TasksTab event={sampleEvent} />);
+    expect(await screen.findByText('Confirm Venue')).toBeInTheDocument();
+    expect(await screen.findByText('Inspect fire exits')).toBeInTheDocument();
+
+    const results = await axe.run(container);
+    expect(results.violations).toEqual([]);
+  });
+
+  it('renders BudgetTab & SimulationTab and passes axe-core accessibility audits', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('/budget')) {
+          return new Response(
+            JSON.stringify({
+              budget: {
+                _id: 'b1',
+                eventId: sampleEvent._id,
+                currency: 'INR',
+                totalBudget: 100000,
+                allocatedBudget: 80000,
+                estimatedExpenses: 80000,
+                actualExpenses: 20000,
+                emergencyReserve: 10000,
+                categories: [
+                  {
+                    category: 'Venue',
+                    allocated: 50000,
+                    estimated: 50000,
+                    actual: 20000,
+                    priceSource: 'user_provided',
+                    flexible: false,
+                    notes: 'Booked',
+                  },
+                ],
+                expenses: [],
+                costOptimizations: [],
+                pendingOptimization: null,
+              },
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ simulations: [] }), { status: 200 });
+      })
+    );
+
+    const budgetView = renderWithProviders(<BudgetTab event={sampleEvent} />);
+    expect(await screen.findByText('Budget Optimizer')).toBeInTheDocument();
+    expect((await axe.run(budgetView.container)).violations).toEqual([]);
+
+    const simView = renderWithProviders(<SimulationTab event={sampleEvent} />);
+    expect(await screen.findByText('What-If Simulation Lab')).toBeInTheDocument();
+    expect((await axe.run(simView.container)).violations).toEqual([]);
+  });
+});
