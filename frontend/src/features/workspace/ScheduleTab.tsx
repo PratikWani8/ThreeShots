@@ -9,6 +9,7 @@ import { AlertTriangle, CheckCircle2, Plus, RefreshCw, Trash2 } from 'lucide-rea
 import { apiRequest } from '../../services/api';
 import { EventItem, ScheduleActivity, ScheduleDoc } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { Modal } from '../../components/ui/Modal';
 
 export function ScheduleTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
@@ -156,7 +157,9 @@ export function ScheduleTab({ event }: { event: EventItem }) {
             disabled={validateMutation.isPending}
             className="inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#191D23] px-3 py-1.5 text-xs text-[#F5F5F5] hover:border-[#8AA4FF]/50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 ${validateMutation.isPending ? 'animate-spin' : ''}`} />
+            <RefreshCw
+              className={`h-3.5 w-3.5 ${validateMutation.isPending ? 'animate-spin' : ''}`}
+            />
             Revalidate Schedule
           </button>
           <button
@@ -223,12 +226,24 @@ export function ScheduleTab({ event }: { event: EventItem }) {
           <table className="w-full text-left text-xs">
             <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
               <tr>
-                <th className="px-4 py-2.5">Activity</th>
-                <th className="px-4 py-2.5">Date &amp; Time</th>
-                <th className="px-4 py-2.5">Role</th>
-                <th className="px-4 py-2.5">Exclusive Resources</th>
-                <th className="px-4 py-2.5">Type</th>
-                <th className="px-4 py-2.5 text-right">Actions</th>
+                <th scope="col" className="px-4 py-2.5">
+                  Activity
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Date &amp; Time
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Role
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Exclusive Resources
+                </th>
+                <th scope="col" className="px-4 py-2.5">
+                  Type
+                </th>
+                <th scope="col" className="px-4 py-2.5 text-right">
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#252A32]">
@@ -236,7 +251,9 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 <tr key={act.id} className="hover:bg-[#191D23]/50">
                   <td className="px-4 py-3">
                     <div className="font-medium text-[#F5F5F5]">{act.title}</div>
-                    {act.description && <div className="text-[11px] text-[#8D96A5]">{act.description}</div>}
+                    {act.description && (
+                      <div className="text-[11px] text-[#8D96A5]">{act.description}</div>
+                    )}
                   </td>
                   <td className="px-4 py-3 font-mono text-[#9299A4]">
                     {act.date} · {act.startTime}–{act.endTime}
@@ -276,7 +293,9 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                       <button
                         type="button"
                         aria-label={`Remove activity ${act.title}`}
-                        onClick={() => saveMutation.mutate(activities.filter((a) => a.id !== act.id))}
+                        onClick={() =>
+                          saveMutation.mutate(activities.filter((a) => a.id !== act.id))
+                        }
                         className="text-[#EF7777] hover:opacity-80"
                         title="Remove activity"
                       >
@@ -292,126 +311,121 @@ export function ScheduleTab({ event }: { event: EventItem }) {
       </div>
 
       {/* Add / Edit Activity Modal */}
-      {showAdd && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="schedule-modal-title"
-        >
-          <form
-            onSubmit={handleSaveActivity}
-            className="w-full max-w-lg space-y-3 rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs"
-          >
-            <h3 id="schedule-modal-title" className="text-sm font-semibold">
-              {editing ? 'Edit Activity' : 'Add Schedule Activity'}
-            </h3>
+      <Modal
+        open={showAdd}
+        onClose={() => setShowAdd(false)}
+        labelledBy="schedule-modal-title"
+        maxWidthClass="max-w-lg"
+      >
+        <form onSubmit={handleSaveActivity} className="space-y-3">
+          <h3 id="schedule-modal-title" className="text-sm font-semibold">
+            {editing ? 'Edit Activity' : 'Add Schedule Activity'}
+          </h3>
+          <div>
+            <label htmlFor="sch-title" className="mb-1 block text-[#9299A4]">
+              Title
+            </label>
+            <input
+              id="sch-title"
+              required
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            />
+          </div>
+          <div className="grid grid-cols-3 gap-3">
             <div>
-              <label htmlFor="sch-title" className="mb-1 block text-[#9299A4]">
-                Title
+              <label htmlFor="sch-date" className="mb-1 block text-[#9299A4]">
+                Date
               </label>
               <input
-                id="sch-title"
+                id="sch-date"
+                type="date"
                 required
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                value={form.date}
+                onChange={(e) => setForm({ ...form, date: e.target.value })}
+                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              />
+            </div>
+            <div>
+              <label htmlFor="sch-start" className="mb-1 block text-[#9299A4]">
+                Start
+              </label>
+              <input
+                id="sch-start"
+                type="time"
+                required
+                value={form.startTime}
+                onChange={(e) => setForm({ ...form, startTime: e.target.value })}
+                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              />
+            </div>
+            <div>
+              <label htmlFor="sch-end" className="mb-1 block text-[#9299A4]">
+                End
+              </label>
+              <input
+                id="sch-end"
+                type="time"
+                required
+                value={form.endTime}
+                onChange={(e) => setForm({ ...form, endTime: e.target.value })}
+                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="sch-role" className="mb-1 block text-[#9299A4]">
+                Assigned Role
+              </label>
+              <input
+                id="sch-role"
+                value={form.assignedRole}
+                onChange={(e) => setForm({ ...form, assignedRole: e.target.value })}
                 className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
               />
             </div>
-            <div className="grid grid-cols-3 gap-3">
-              <div>
-                <label htmlFor="sch-date" className="mb-1 block text-[#9299A4]">
-                  Date
-                </label>
-                <input
-                  id="sch-date"
-                  type="date"
-                  required
-                  value={form.date}
-                  onChange={(e) => setForm({ ...form, date: e.target.value })}
-                  className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-                />
-              </div>
-              <div>
-                <label htmlFor="sch-start" className="mb-1 block text-[#9299A4]">
-                  Start
-                </label>
-                <input
-                  id="sch-start"
-                  type="time"
-                  required
-                  value={form.startTime}
-                  onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                  className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-                />
-              </div>
-              <div>
-                <label htmlFor="sch-end" className="mb-1 block text-[#9299A4]">
-                  End
-                </label>
-                <input
-                  id="sch-end"
-                  type="time"
-                  required
-                  value={form.endTime}
-                  onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                  className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-                />
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="sch-role" className="mb-1 block text-[#9299A4]">
-                  Assigned Role
-                </label>
-                <input
-                  id="sch-role"
-                  value={form.assignedRole}
-                  onChange={(e) => setForm({ ...form, assignedRole: e.target.value })}
-                  className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-                />
-              </div>
-              <div>
-                <label htmlFor="sch-res" className="mb-1 block text-[#9299A4]">
-                  Exclusive Resources (comma-sep)
-                </label>
-                <input
-                  id="sch-res"
-                  value={resourcesText}
-                  onChange={(e) => setResourcesText(e.target.value)}
-                  placeholder="Main Stage, AV Rig"
-                  className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-                />
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-[#9299A4]">
+            <div>
+              <label htmlFor="sch-res" className="mb-1 block text-[#9299A4]">
+                Exclusive Resources (comma-sep)
+              </label>
               <input
-                type="checkbox"
-                checked={form.isPreparation}
-                onChange={(e) => setForm({ ...form, isPreparation: e.target.checked })}
+                id="sch-res"
+                value={resourcesText}
+                onChange={(e) => setResourcesText(e.target.value)}
+                placeholder="Main Stage, AV Rig"
+                className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
               />
-              Preparation task (can run outside event-day hours)
-            </label>
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={saveMutation.isPending}
-                className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                Save &amp; Validate
-              </button>
             </div>
-          </form>
-        </div>
-      )}
+          </div>
+          <label className="flex items-center gap-2 text-[#9299A4]">
+            <input
+              type="checkbox"
+              checked={form.isPreparation}
+              onChange={(e) => setForm({ ...form, isPreparation: e.target.checked })}
+            />
+            Preparation task (can run outside event-day hours)
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={saveMutation.isPending}
+              className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Save &amp; Validate
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
