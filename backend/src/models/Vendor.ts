@@ -61,7 +61,11 @@ const vendorSchema = new Schema<IVendor>(
     },
     selected: { type: Boolean, default: false },
     notes: { type: String, default: '' },
-    priceSource: { type: String, enum: ['user_provided', 'verified_external'], default: 'user_provided' },
+    priceSource: {
+      type: String,
+      enum: ['user_provided', 'verified_external'],
+      default: 'user_provided',
+    },
   },
   { timestamps: true }
 );
