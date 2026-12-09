@@ -5,6 +5,7 @@ import { apiRequest } from '../../services/api';
 import { EventItem, VendorItem } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { Modal } from '../../components/ui/Modal';
 import { formatCurrency } from '../../utils/format';
 
 const VENDOR_CATEGORIES = [
@@ -83,7 +84,9 @@ export function VendorsTab({ event }: { event: EventItem }) {
           <h2 className="text-sm font-semibold">Vendor Quote Intelligence</h2>
           <p className="mt-0.5 text-xs text-[#9299A4]">
             Compare user-verified vendor quotes. Selected quotes total:{' '}
-            <span className="font-mono text-[#F5F5F5]">{formatCurrency(selectedTotal, event.currency)}</span>
+            <span className="font-mono text-[#F5F5F5]">
+              {formatCurrency(selectedTotal, event.currency)}
+            </span>
           </p>
         </div>
         <button
@@ -118,7 +121,13 @@ export function VendorsTab({ event }: { event: EventItem }) {
                 </div>
                 <StatusBadge
                   label={v.availability}
-                  tone={v.availability === 'available' ? 'success' : v.availability === 'tentative' ? 'warning' : 'neutral'}
+                  tone={
+                    v.availability === 'available'
+                      ? 'success'
+                      : v.availability === 'tentative'
+                        ? 'warning'
+                        : 'neutral'
+                  }
                 />
               </div>
 
@@ -136,7 +145,9 @@ export function VendorsTab({ event }: { event: EventItem }) {
               <div className="mt-4 flex items-center justify-between border-t border-[#252A32] pt-3">
                 <button
                   type="button"
-                  onClick={() => toggleSelectMutation.mutate({ vendorId: v._id, selected: !v.selected })}
+                  onClick={() =>
+                    toggleSelectMutation.mutate({ vendorId: v._id, selected: !v.selected })
+                  }
                   className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium ${
                     v.selected
                       ? 'bg-[#55C995]/20 text-[#55C995]'
@@ -160,115 +171,111 @@ export function VendorsTab({ event }: { event: EventItem }) {
         </div>
       )}
 
-      {showAdd && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="add-vendor-title"
+      <Modal open={showAdd} onClose={() => setShowAdd(false)} labelledBy="add-vendor-title">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createMutation.mutate();
+          }}
+          className="space-y-3"
         >
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              createMutation.mutate();
-            }}
-            className="w-full max-w-md space-y-3 rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs"
-          >
-            <h3 id="add-vendor-title" className="text-sm font-semibold">
-              Add Vendor Quotation
-            </h3>
+          <h3 id="add-vendor-title" className="text-sm font-semibold">
+            Add Vendor Quotation
+          </h3>
+          <input
+            aria-label="Vendor business name"
+            required
+            placeholder="Vendor business name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <div className="grid grid-cols-2 gap-3">
+            <select
+              aria-label="Vendor category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value as typeof category)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+            >
+              {VENDOR_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
             <input
-              aria-label="Vendor business name"
+              aria-label="Vendor quote amount"
+              type="number"
               required
-              placeholder="Vendor business name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              min={0}
+              placeholder={`Quote (${event.currency})`}
+              value={quotedPrice}
+              onChange={(e) => setQuotedPrice(e.target.value)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2 font-mono"
             />
-            <div className="grid grid-cols-2 gap-3">
-              <select
-                aria-label="Vendor category"
-                value={category}
-                onChange={(e) => setCategory(e.target.value as typeof category)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-              >
-                {VENDOR_CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-              <input
-                aria-label="Vendor quote amount"
-                type="number"
-                required
-                min={0}
-                placeholder={`Quote (${event.currency})`}
-                value={quotedPrice}
-                onChange={(e) => setQuotedPrice(e.target.value)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2 font-mono"
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                aria-label="Contact person"
-                placeholder="Contact person"
-                value={person}
-                onChange={(e) => setPerson(e.target.value)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-              />
-              <select
-                aria-label="Vendor availability"
-                value={availability}
-                onChange={(e) => setAvailability(e.target.value as VendorItem['availability'])}
-                className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
-              >
-                <option value="available">available</option>
-                <option value="tentative">tentative</option>
-                <option value="unavailable">unavailable</option>
-                <option value="unverified">unverified</option>
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                placeholder="Phone"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-              />
-              <input
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
-              />
-            </div>
-            <textarea
-              rows={2}
-              placeholder="Quote scope & inclusions"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              aria-label="Contact person"
+              placeholder="Contact person"
+              value={person}
+              onChange={(e) => setPerson(e.target.value)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
             />
-            <div className="flex justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setShowAdd(false)}
-                className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={createMutation.isPending}
-                className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
-              >
-                Save Quote
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            <select
+              aria-label="Vendor availability"
+              value={availability}
+              onChange={(e) => setAvailability(e.target.value as VendorItem['availability'])}
+              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+            >
+              <option value="available">available</option>
+              <option value="tentative">tentative</option>
+              <option value="unavailable">unavailable</option>
+              <option value="unverified">unverified</option>
+            </select>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <input
+              aria-label="Vendor phone"
+              placeholder="Phone"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            />
+            <input
+              aria-label="Vendor email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            />
+          </div>
+          <textarea
+            aria-label="Quote scope and inclusions"
+            rows={2}
+            placeholder="Quote scope & inclusions"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+          />
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={createMutation.isPending}
+              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+            >
+              Save Quote
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
