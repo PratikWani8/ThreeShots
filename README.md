@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/threeshots.png" alt="ThreeShots - AI Multi-Agent Event Intelligence & Management Platform" width="100%" />
+<img src="assets/threeshots.png" alt="ThreeShots - AI Multi-Agent Event Intelligence & Management Platform" width="400px" />
 
 # ThreeShots
 
@@ -13,6 +13,8 @@
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-13161B?style=flat-square&logo=socketdotio&logoColor=F5F5F5)](https://socket.io/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-13161B?style=flat-square&logo=tailwindcss&logoColor=8AA4FF)](https://tailwindcss.com/)
 [![Groq AI](https://img.shields.io/badge/Orchestration-Groq_Structured_JSON-13161B?style=flat-square&logo=openai&logoColor=E6B85C)](https://groq.com/)
+[![Docker](https://img.shields.io/badge/Docker-Containerization-13161B?style=flat-square&logo=docker&logoColor=8AA4FF)](https://www.docker.com/)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-13161B?style=flat-square&logo=kubernetes&logoColor=8AA4FF)](https://kubernetes.io/)
 [![Vitest](https://img.shields.io/badge/Tested_with-Vitest_%2B_axe--core-13161B?style=flat-square&logo=vitest&logoColor=55C995)](https://vitest.dev/)
 
 </div>
