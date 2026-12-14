@@ -13,10 +13,10 @@ import {
   Box,
   QrCode,
   FileText,
-  Cpu,
   RefreshCw,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 export function LandingPage() {
   const { user } = useAuth();
@@ -32,11 +32,8 @@ export function LandingPage() {
       {/* 1. Navigation */}
       <header className="sticky top-0 z-40 border-b border-[#252A32] bg-[#08090B]/90 backdrop-blur-sm">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded border border-[#252A32] bg-[#13161B] text-[#8AA4FF]">
-              <Cpu className="h-4 w-4" />
-            </div>
-            <span className="text-sm font-semibold tracking-tight">ThreeShots</span>
+          <Link to="/" className="flex items-center">
+            <BrandLogo />
           </Link>
 
           <nav className="hidden items-center gap-6 text-xs text-[#9299A4] md:flex">
@@ -450,8 +447,7 @@ export function LandingPage() {
       <footer className="border-t border-[#252A32] px-4 py-8 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-xs text-[#8D96A5] sm:flex-row">
           <div className="flex items-center gap-2">
-            <Cpu className="h-3.5 w-3.5 text-[#8AA4FF]" />
-            <span className="text-[#9299A4]">ThreeShots</span>
+            <BrandLogo size="sm" textClassName="text-xs font-medium text-[#9299A4]" />
             <span>— Three Agents. One Perfectly Planned Event.</span>
           </div>
           <div>AI Multi-Agent Event Intelligence &amp; Management Platform</div>
