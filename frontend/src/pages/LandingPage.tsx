@@ -850,7 +850,7 @@ export function LandingPage() {
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-xs text-mutedText sm:flex-row">
           <div className="flex items-center gap-2">
             <BrandLogo size="sm" textClassName="text-xs font-medium text-secondaryText" />
-            <span>— Three Agents. One Perfectly Planned Event.</span>
+            <span> Three Agents. One Perfectly Planned Event.</span>
           </div>
           <div>AI Multi-Agent Event Intelligence &amp; Management Platform</div>
         </div>
