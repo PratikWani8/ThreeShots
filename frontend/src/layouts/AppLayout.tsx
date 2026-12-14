@@ -10,9 +10,9 @@ import {
   Menu,
   X,
   ChevronRight,
-  Cpu,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { BrandLogo } from '../components/ui/BrandLogo';
 
 export interface BreadcrumbItem {
   label: string;
@@ -61,17 +61,8 @@ export function AppLayout({
     <div className="flex h-full flex-col justify-between border-r border-[#252A32] bg-[#0D0F12]">
       <div>
         <div className="flex h-14 items-center justify-between border-b border-[#252A32] px-3.5">
-          <Link to="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded border border-[#252A32] bg-[#13161B] text-[#8AA4FF]">
-              <Cpu className="h-4 w-4" aria-hidden="true" />
-            </div>
-            {!collapsed && (
-              <div className="truncate">
-                <div className="text-sm font-semibold tracking-tight text-[#F5F5F5]">
-                  ThreeShots
-                </div>
-              </div>
-            )}
+          <Link to="/dashboard" className="flex items-center overflow-hidden">
+            <BrandLogo showText={!collapsed} />
           </Link>
           <button
             type="button"
