@@ -17,11 +17,12 @@ import {
 import { apiRequest } from '../../services/api';
 import { EventItem, VenueLayoutElement } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
+import { useTheme } from '../../hooks/useTheme';
 import {
   analyzeVenueLayout,
   clampElementPosition,
-  ELEMENT_COLORS,
   ELEMENT_DEFAULTS,
+  getElementColors,
   svgClientToMeters,
 } from './digitalTwinUtils';
 
@@ -46,6 +47,7 @@ const Venue3DScene = memo(function Venue3DScene({
   selectedId,
   overlappingIds,
   snapStep,
+  isDark,
   onSelect,
   onMoveElement,
 }: {
@@ -55,11 +57,13 @@ const Venue3DScene = memo(function Venue3DScene({
   selectedId: string | null;
   overlappingIds: Set<string>;
   snapStep: number;
+  isDark: boolean;
   onSelect: (id: string) => void;
   onMoveElement: (id: string, x: number, y: number) => void;
 }) {
   const [drag3D, setDrag3D] = useState<Drag3DState | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const elementColors = getElementColors(isDark);
 
   useEffect(() => {
     if (!drag3D) return;
@@ -96,16 +100,23 @@ const Venue3DScene = memo(function Venue3DScene({
       camera={{ position: [0, 22, 24], fov: 45 }}
       style={{ cursor: drag3D ? 'grabbing' : hoveredId ? 'grab' : 'default' }}
     >
-      <color attach="background" args={['#08090B']} />
-      <ambientLight intensity={0.75} />
+      <color attach="background" args={[isDark ? '#08090B' : '#F3F1EB']} />
+      <ambientLight intensity={isDark ? 0.75 : 0.9} />
       <directionalLight position={[15, 25, 10]} intensity={0.9} />
 
       {/* Venue floor */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
         <planeGeometry args={[widthMeters, depthMeters]} />
-        <meshStandardMaterial color="#13161B" />
+        <meshStandardMaterial color={isDark ? '#13161B' : '#FFFFFF'} />
       </mesh>
-      <gridHelper args={[Math.max(widthMeters, depthMeters), 20, '#252A32', '#191D23']} />
+      <gridHelper
+        args={[
+          Math.max(widthMeters, depthMeters),
+          20,
+          isDark ? '#252A32' : '#D5CFC3',
+          isDark ? '#191D23' : '#E7E3DA',
+        ]}
+      />
 
       {/* Invisible drag raycast plane */}
       <mesh
@@ -123,7 +134,11 @@ const Venue3DScene = memo(function Venue3DScene({
         const pz = el.y - depthMeters / 2;
         const height = el.type === 'stage' ? 1.1 : el.type === 'seating' ? 0.5 : 0.8;
         const isOverlapping = overlappingIds.has(el.id);
-        const color = isOverlapping ? '#EF7777' : ELEMENT_COLORS[el.type] || '#8AA4FF';
+        const color = isOverlapping
+          ? isDark
+            ? '#EF7777'
+            : '#B84A44'
+          : elementColors[el.type] || (isDark ? '#8AA4FF' : '#C8785D');
         const isSelected = selectedId === el.id;
 
         return (
@@ -161,7 +176,7 @@ const Venue3DScene = memo(function Venue3DScene({
             <Text
               position={[0, height / 2 + 0.4, 0]}
               fontSize={0.55}
-              color="#F5F5F5"
+              color={isDark ? '#F5F5F5' : '#292824'}
               anchorX="center"
               anchorY="bottom"
             >
@@ -183,6 +198,8 @@ const Venue3DScene = memo(function Venue3DScene({
 
 export function DigitalTwinTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
+  const elementColors = getElementColors(isDark);
   const svgRef = useRef<SVGSVGElement | null>(null);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const lastEventIdRef = useRef(event._id);
@@ -406,14 +423,14 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-4 shadow-card">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-sm font-semibold">Event Venue Digital Twin</h2>
             <StatusBadge label="Planning Simulation Estimate" tone="neutral" />
             {hasUnsavedChanges && <StatusBadge label="Unsaved changes" tone="warning" />}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#9299A4]">
+          <p className="mt-0.5 text-[11px] text-secondaryText">
             Drag and drop venue elements in 2D or 3D, or use arrow keys in 2D Plan to reposition.
           </p>
         </div>
@@ -425,20 +442,20 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             onClick={() => setSnapEnabled((prev) => !prev)}
             className={`inline-flex items-center gap-1 rounded border px-2.5 py-1.5 text-xs ${
               snapEnabled
-                ? 'border-[#8AA4FF]/50 bg-[#8AA4FF]/10 text-[#8AA4FF]'
-                : 'border-[#252A32] bg-[#08090B] text-[#9299A4]'
+                ? 'border-accent/50 bg-accent/10 text-accentText'
+                : 'border-border bg-inputBg text-secondaryText'
             }`}
           >
             <Grid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
             Snap 0.5m
           </button>
 
-          <div className="inline-flex rounded border border-[#252A32] bg-[#08090B] p-0.5 text-xs">
+          <div className="inline-flex rounded border border-border bg-canvas p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setViewMode('3d')}
               className={`inline-flex items-center gap-1 rounded px-2.5 py-1 ${
-                viewMode === '3d' ? 'bg-[#191D23] text-[#F5F5F5]' : 'text-[#9299A4]'
+                viewMode === '3d' ? 'bg-surface text-primaryText' : 'text-secondaryText'
               }`}
             >
               <Box className="h-3.5 w-3.5" aria-hidden="true" />
@@ -448,7 +465,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
               type="button"
               onClick={() => setViewMode('2d')}
               className={`inline-flex items-center gap-1 rounded px-2.5 py-1 ${
-                viewMode === '2d' ? 'bg-[#191D23] text-[#F5F5F5]' : 'text-[#9299A4]'
+                viewMode === '2d' ? 'bg-surface text-primaryText' : 'text-secondaryText'
               }`}
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -460,7 +477,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             <button
               type="button"
               onClick={resetLayout}
-              className="inline-flex items-center gap-1 rounded border border-[#252A32] bg-[#191D23] px-2.5 py-1.5 text-xs text-[#9299A4] hover:text-[#F5F5F5]"
+              className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2.5 py-1.5 text-xs text-secondaryText hover:text-primaryText"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset
@@ -471,7 +488,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             type="button"
             disabled={optimizeLayoutMutation.isPending || saveLayoutMutation.isPending}
             onClick={() => optimizeLayoutMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded border border-[#8AA4FF]/40 bg-[#8AA4FF]/10 px-3 py-1.5 text-xs font-medium text-[#8AA4FF] hover:bg-[#8AA4FF]/20 disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded border border-accent/40 bg-accent/10 px-3 py-1.5 text-xs font-medium text-accentText hover:bg-accent/20 disabled:opacity-60"
           >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             {optimizeLayoutMutation.isPending ? 'Optimizing...' : 'Optimize with AI'}
@@ -481,7 +498,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             type="button"
             disabled={saveLayoutMutation.isPending}
             onClick={() => saveLayoutMutation.mutate()}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-semibold text-accentFg hover:bg-accentHover disabled:opacity-60"
           >
             <Save className="h-3.5 w-3.5" aria-hidden="true" />
             {saveLayoutMutation.isPending ? 'Saving...' : 'Save Layout'}
@@ -492,7 +509,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
       {optimizeLayoutMutation.isError && (
         <div
           role="alert"
-          className="rounded border border-[#EF7777]/30 bg-[#EF7777]/10 px-3 py-2 text-xs text-[#EF7777]"
+          className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger"
         >
           {(optimizeLayoutMutation.error as Error).message || 'AI layout optimization failed.'}
         </div>
@@ -501,30 +518,30 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
       {saveLayoutMutation.isError && (
         <div
           role="alert"
-          className="rounded border border-[#EF7777]/30 bg-[#EF7777]/10 px-3 py-2 text-xs text-[#EF7777]"
+          className="rounded border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger"
         >
           {(saveLayoutMutation.error as Error).message || 'Failed to save venue layout.'}
         </div>
       )}
 
       {aiSummary && (
-        <div className="rounded border border-[#8AA4FF]/30 bg-[#8AA4FF]/10 p-3 text-xs text-[#F5F5F5]">
+        <div className="rounded border border-accent/30 bg-accent/10 p-3 text-xs text-primaryText">
           <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 font-semibold text-[#8AA4FF]">
+            <div className="flex items-center gap-1.5 font-semibold text-accentText">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               AI Layout Optimization Applied (Review &amp; Save to persist)
             </div>
             <button
               type="button"
               onClick={() => setAiSummary(null)}
-              className="text-[11px] text-[#9299A4] hover:text-[#F5F5F5]"
+              className="text-[11px] text-secondaryText hover:text-primaryText"
             >
               Dismiss
             </button>
           </div>
-          <p className="mt-1 text-[#9299A4]">{aiSummary.rationale}</p>
+          <p className="mt-1 text-secondaryText">{aiSummary.rationale}</p>
           {aiSummary.changes.length > 0 && (
-            <ul className="mt-1.5 list-disc pl-5 text-[#9299A4]">
+            <ul className="mt-1.5 list-disc pl-5 text-secondaryText">
               {aiSummary.changes.map((c, idx) => (
                 <li key={idx}>{c}</li>
               ))}
@@ -535,34 +552,34 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
 
       {/* Metrics & Warnings */}
       <div className="grid gap-3 text-xs sm:grid-cols-4">
-        <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
-          <div className="text-[#8D96A5]">Floor Footprint</div>
+        <div className="rounded border border-border bg-card p-3 shadow-card">
+          <div className="text-mutedText">Floor Footprint</div>
           <div className="mt-1 font-mono text-sm font-semibold">
             {widthMeters}m × {depthMeters}m ({analysis.floorArea} m²)
           </div>
         </div>
-        <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
-          <div className="text-[#8D96A5]">Est. Seating Capacity</div>
+        <div className="rounded border border-border bg-card p-3 shadow-card">
+          <div className="text-mutedText">Est. Seating Capacity</div>
           <div className="mt-1 font-mono text-sm font-semibold">
             {analysis.totalSeatingCapacity} / {event.guestCount} guests
           </div>
         </div>
-        <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
-          <div className="text-[#8D96A5]">Est. Density</div>
+        <div className="rounded border border-border bg-card p-3 shadow-card">
+          <div className="text-mutedText">Est. Density</div>
           <div className="mt-1 font-mono text-sm font-semibold">
             {analysis.areaPerGuest} m²/guest
           </div>
         </div>
-        <div className="rounded border border-[#252A32] bg-[#13161B] p-3">
-          <div className="text-[#8D96A5]">Pathway Checks</div>
-          <div className="mt-1 font-medium text-[#F5F5F5]">
+        <div className="rounded border border-border bg-card p-3 shadow-card">
+          <div className="text-mutedText">Pathway Checks</div>
+          <div className="mt-1 font-medium text-primaryText">
             {analysis.warnings.length === 0 ? 'Clear' : `${analysis.warnings.length} alert(s)`}
           </div>
         </div>
       </div>
 
       {analysis.warnings.length > 0 && (
-        <div className="rounded border border-[#E6B85C]/30 bg-[#E6B85C]/10 p-3 text-xs text-[#E6B85C]">
+        <div className="rounded border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
           <div className="flex items-center gap-1.5 font-semibold">
             <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             Estimated Layout Bottlenecks &amp; Alerts
@@ -585,8 +602,8 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
           }}
           onDragLeave={() => setIsDropActive(false)}
           onDrop={handleViewportDrop}
-          className={`relative h-[420px] overflow-hidden rounded-md border bg-[#08090B] transition-colors lg:col-span-2 ${
-            isDropActive ? 'border-[#8AA4FF]' : 'border-[#252A32]'
+          className={`relative h-[420px] overflow-hidden rounded-md border bg-canvas transition-colors lg:col-span-2 ${
+            isDropActive ? 'border-accent' : 'border-border'
           }`}
           role="region"
           aria-label={`Venue layout viewport in ${viewMode.toUpperCase()} mode`}
@@ -596,8 +613,8 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             elements: {elements.map((el) => `${el.label} at ${el.x}m, ${el.y}m`).join('; ')}.
           </p>
           {selected && (
-            <div className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#08090B]/90 px-2.5 py-1 text-[11px] text-[#F5F5F5]">
-              <Move className="h-3 w-3 text-[#8AA4FF]" aria-hidden="true" />
+            <div className="pointer-events-none absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded border border-border bg-canvas/90 px-2.5 py-1 text-[11px] text-primaryText">
+              <Move className="h-3 w-3 text-accent" aria-hidden="true" />
               <span>
                 {selected.label}: {selected.x}m, {selected.y}m
               </span>
@@ -611,6 +628,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
               selectedId={selectedId}
               overlappingIds={analysis.overlappingIds}
               snapStep={snapStep}
+              isDark={isDark}
               onSelect={setSelectedId}
               onMoveElement={moveElement}
             />
@@ -624,11 +642,16 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                 onPointerMove={handleSvgPointerMove}
                 onPointerUp={() => setDrag2D(null)}
                 onPointerCancel={() => setDrag2D(null)}
-                className="h-full w-full touch-none select-none rounded border border-[#252A32] bg-[#13161B]"
+                className="h-full w-full touch-none select-none rounded border border-border bg-card"
               >
                 <defs>
                   <pattern id="twin-grid" width="1" height="1" patternUnits="userSpaceOnUse">
-                    <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#1F242D" strokeWidth={0.05} />
+                    <path
+                      d="M 1 0 L 0 0 0 1"
+                      fill="none"
+                      stroke={isDark ? '#1F242D' : '#E7E3DA'}
+                      strokeWidth={0.05}
+                    />
                   </pattern>
                 </defs>
                 <rect width={widthMeters} height={depthMeters} fill="url(#twin-grid)" />
@@ -636,10 +659,14 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                   const isSelected = selectedId === el.id;
                   const isOverlapping = analysis.overlappingIds.has(el.id);
                   const strokeColor = isOverlapping
-                    ? '#EF7777'
+                    ? isDark
+                      ? '#EF7777'
+                      : '#B84A44'
                     : isSelected
-                      ? '#F5F5F5'
-                      : ELEMENT_COLORS[el.type];
+                      ? isDark
+                        ? '#F5F5F5'
+                        : '#292824'
+                      : elementColors[el.type];
                   return (
                     <g
                       key={el.id}
@@ -674,8 +701,8 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                         y={el.y - el.depth / 2}
                         width={el.width}
                         height={el.depth}
-                        fill={ELEMENT_COLORS[el.type]}
-                        fillOpacity={isSelected ? 0.48 : 0.28}
+                        fill={elementColors[el.type]}
+                        fillOpacity={isSelected ? 0.42 : 0.24}
                         stroke={strokeColor}
                         strokeWidth={isSelected || isOverlapping ? 0.25 : 0.15}
                         strokeDasharray={isOverlapping ? '0.4 0.25' : undefined}
@@ -685,7 +712,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                         y={el.y}
                         textAnchor="middle"
                         dominantBaseline="middle"
-                        fill="#F5F5F5"
+                        fill={isDark ? '#F5F5F5' : '#292824'}
                         fontSize={0.85}
                         pointerEvents="none"
                       >
@@ -700,10 +727,10 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
         </div>
 
         {/* Element Inspector & Add Controls */}
-        <div className="space-y-4 rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs">
+        <div className="space-y-4 rounded-md border border-border bg-card p-4 text-xs shadow-card">
           <div>
-            <div className="mb-1 font-semibold text-[#F5F5F5]">Add Venue Element</div>
-            <p className="mb-2 text-[11px] text-[#8D96A5]">
+            <div className="mb-1 font-semibold text-primaryText">Add Venue Element</div>
+            <p className="mb-2 text-[11px] text-mutedText">
               Click to add or drag directly onto the floor plan.
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -717,7 +744,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     e.dataTransfer?.setData('text/plain', t);
                   }}
                   onClick={() => addElementAt(t)}
-                  className="inline-flex cursor-grab items-center gap-1 rounded border border-[#252A32] bg-[#191D23] px-2 py-1 text-[11px] text-[#9299A4] hover:text-[#F5F5F5] active:cursor-grabbing"
+                  className="inline-flex cursor-grab items-center gap-1 rounded border border-border bg-surface px-2 py-1 text-[11px] text-secondaryText hover:text-primaryText active:cursor-grabbing"
                 >
                   <Plus className="h-3 w-3" aria-hidden="true" />
                   {t.replace('_', ' ')}
@@ -726,9 +753,9 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 border-t border-[#252A32] pt-3">
+          <div className="grid grid-cols-2 gap-2 border-t border-border pt-3">
             <div>
-              <label htmlFor="twin-width" className="mb-1 block text-[#8D96A5]">
+              <label htmlFor="twin-width" className="mb-1 block text-mutedText">
                 Venue Width (m)
               </label>
               <input
@@ -741,11 +768,11 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                   setWidthMeters(Number(e.target.value));
                   setHasUnsavedChanges(true);
                 }}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1.5 font-mono"
+                className="w-full rounded border border-border bg-inputBg px-2 py-1.5 font-mono"
               />
             </div>
             <div>
-              <label htmlFor="twin-depth" className="mb-1 block text-[#8D96A5]">
+              <label htmlFor="twin-depth" className="mb-1 block text-mutedText">
                 Venue Depth (m)
               </label>
               <input
@@ -758,15 +785,15 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                   setDepthMeters(Number(e.target.value));
                   setHasUnsavedChanges(true);
                 }}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1.5 font-mono"
+                className="w-full rounded border border-border bg-inputBg px-2 py-1.5 font-mono"
               />
             </div>
           </div>
 
           {selected ? (
-            <div className="space-y-2.5 border-t border-[#252A32] pt-3">
+            <div className="space-y-2.5 border-t border-border pt-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-[#F5F5F5]">Edit: {selected.label}</span>
+                <span className="font-semibold text-primaryText">Edit: {selected.label}</span>
                 <button
                   type="button"
                   aria-label={`Remove ${selected.label}`}
@@ -775,7 +802,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     setSelectedId(null);
                     setHasUnsavedChanges(true);
                   }}
-                  className="text-[#EF7777]"
+                  className="text-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -784,11 +811,11 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                 aria-label="Element label"
                 value={selected.label}
                 onChange={(e) => updateSelected({ label: e.target.value })}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2.5 py-1.5"
+                className="w-full rounded border border-border bg-inputBg px-2.5 py-1.5"
               />
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label htmlFor="twin-el-x" className="text-[10px] text-[#8D96A5]">
+                  <label htmlFor="twin-el-x" className="text-[10px] text-mutedText">
                     X (m)
                   </label>
                   <input
@@ -797,11 +824,11 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     step={0.5}
                     value={selected.x}
                     onChange={(e) => updateSelected({ x: Number(e.target.value) })}
-                    className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1 font-mono"
+                    className="w-full rounded border border-border bg-inputBg px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label htmlFor="twin-el-y" className="text-[10px] text-[#8D96A5]">
+                  <label htmlFor="twin-el-y" className="text-[10px] text-mutedText">
                     Y (m)
                   </label>
                   <input
@@ -810,11 +837,11 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     step={0.5}
                     value={selected.y}
                     onChange={(e) => updateSelected({ y: Number(e.target.value) })}
-                    className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1 font-mono"
+                    className="w-full rounded border border-border bg-inputBg px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label htmlFor="twin-el-w" className="text-[10px] text-[#8D96A5]">
+                  <label htmlFor="twin-el-w" className="text-[10px] text-mutedText">
                     Width (m)
                   </label>
                   <input
@@ -823,11 +850,11 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     min={1}
                     value={selected.width}
                     onChange={(e) => updateSelected({ width: Number(e.target.value) })}
-                    className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1 font-mono"
+                    className="w-full rounded border border-border bg-inputBg px-2 py-1 font-mono"
                   />
                 </div>
                 <div>
-                  <label htmlFor="twin-el-d" className="text-[10px] text-[#8D96A5]">
+                  <label htmlFor="twin-el-d" className="text-[10px] text-mutedText">
                     Depth (m)
                   </label>
                   <input
@@ -836,13 +863,13 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     min={1}
                     value={selected.depth}
                     onChange={(e) => updateSelected({ depth: Number(e.target.value) })}
-                    className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1 font-mono"
+                    className="w-full rounded border border-border bg-inputBg px-2 py-1 font-mono"
                   />
                 </div>
               </div>
               {selected.type === 'seating' && (
                 <div>
-                  <label htmlFor="twin-el-cap" className="text-[10px] text-[#8D96A5]">
+                  <label htmlFor="twin-el-cap" className="text-[10px] text-mutedText">
                     Seating Capacity
                   </label>
                   <input
@@ -851,13 +878,13 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
                     min={0}
                     value={selected.capacity || 0}
                     onChange={(e) => updateSelected({ capacity: Number(e.target.value) })}
-                    className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-1 font-mono"
+                    className="w-full rounded border border-border bg-inputBg px-2 py-1 font-mono"
                   />
                 </div>
               )}
             </div>
           ) : (
-            <p className="border-t border-[#252A32] pt-3 text-[#8D96A5]">
+            <p className="border-t border-border pt-3 text-mutedText">
               Drag any element in 2D/3D, or click to inspect and resize it.
             </p>
           )}
