@@ -4,6 +4,7 @@ const redactKeys = [
   'jwt',
   'authorization',
   'groq_api_key',
+  'groq_planning_api_key',
   'apiKey',
   'secret',
 ];
