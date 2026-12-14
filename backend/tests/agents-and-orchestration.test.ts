@@ -728,4 +728,94 @@ describe('AI Agents, Groq Client & Orchestration Edge Cases', () => {
     expect(exit.x).toBeLessThanOrEqual(result.proposedLayout.widthMeters - exit.width / 2);
     expect(result.changes).toHaveLength(2);
   });
+
+  it('uses GROQ_PLANNING_API_KEY exclusively for multi-agent planning agents', async () => {
+    const prevDefault = env.GROQ_API_KEY;
+    const prevPlanning = env.GROQ_PLANNING_API_KEY;
+    env.GROQ_API_KEY = 'gsk_general_key';
+    env.GROQ_PLANNING_API_KEY = 'gsk_planning_only_key';
+
+    const seenKeys: Array<string | undefined> = [];
+    const spyTransport: LLMTransport = async (params) => {
+      seenKeys.push(params.apiKey);
+      if (params.systemPrompt.includes('Mastermind')) {
+        return JSON.stringify({
+          strategySummary: 'Strategic workshop plan',
+          missingInformation: [],
+          executionPhases: [],
+          tasks: [
+            {
+              taskId: 'T1',
+              title: 'Setup',
+              description: 'Setup hall',
+              priority: 'high',
+              assignedRole: 'Lead',
+              estimatedDurationMinutes: 60,
+              deadlineOffsetDays: -1,
+              dependencies: [],
+              requiredResources: [],
+              completionCriteria: 'Done',
+            },
+          ],
+        });
+      }
+      return JSON.stringify({
+        widthMeters: 30,
+        depthMeters: 20,
+        elements: [
+          { id: 'ent1', type: 'entrance', label: 'Entrance', x: 5, y: 18, width: 3, depth: 2 },
+          {
+            id: 'ex1',
+            type: 'emergency_exit',
+            label: 'Exit',
+            x: 2,
+            y: 10,
+            width: 3,
+            depth: 2,
+          },
+        ],
+        rationale: 'Clean layout',
+        changes: ['Added entrance and exit'],
+      });
+    };
+
+    try {
+      await runMastermindAgent(
+        {
+          event: {
+            name: 'Key Split Test',
+            category: 'Workshop',
+            date: '2026-12-20',
+            startTime: '09:00',
+            endTime: '17:00',
+            location: 'Pune',
+            isOutdoor: false,
+            guestCount: 40,
+            budget: 50000,
+            currency: 'INR',
+            requirements: {},
+          },
+        },
+        spyTransport
+      );
+
+      await optimizeVenueLayoutWithAI(
+        {
+          name: 'Key Split Test',
+          category: 'Workshop',
+          guestCount: 40,
+          location: 'Pune',
+          isOutdoor: false,
+        },
+        { widthMeters: 30, depthMeters: 20, elements: [] },
+        spyTransport
+      );
+
+      expect(seenKeys[0]).toBe('gsk_planning_only_key');
+      expect(seenKeys[1]).toBe('gsk_general_key');
+    } finally {
+      env.GROQ_API_KEY = prevDefault;
+      env.GROQ_PLANNING_API_KEY = prevPlanning;
+    }
+  });
 });

@@ -10,6 +10,7 @@ const rawEnvSchema = z
     MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/threeshots'),
     JWT_SECRET: z.string().optional(),
     GROQ_API_KEY: z.string().optional().default(''),
+    GROQ_PLANNING_API_KEY: z.string().optional().default(''),
     GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-120b'),
     FRONTEND_URL: z.string().min(1).default('http://localhost:5173'),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),

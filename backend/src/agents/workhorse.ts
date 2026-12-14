@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { callStructuredAgent, LLMTransport } from './groqClient.js';
 import { MastermindOutput, WorkhorseOutput, workhorseOutputSchema } from '../validators/schemas.js';
 import { BUDGET_CATEGORIES } from '../models/Budget.js';
@@ -95,5 +96,6 @@ ${
     userPrompt,
     schema: workhorseOutputSchema,
     transport,
+    apiKey: env.GROQ_PLANNING_API_KEY || env.GROQ_API_KEY,
   });
 }

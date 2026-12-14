@@ -1,4 +1,5 @@
 import { IEvent, IVenueLayoutElement } from '../models/Event.js';
+import { env } from '../config/env.js';
 import { aiLayoutOptimizationOutputSchema } from '../validators/schemas.js';
 import { callStructuredAgent, LLMTransport } from './groqClient.js';
 
@@ -358,6 +359,7 @@ ${JSON.stringify({
     userPrompt,
     schema: aiLayoutOptimizationOutputSchema,
     transport,
+    apiKey: env.GROQ_API_KEY,
   });
 
   const proposedLayout = enforceConflictFreeLayout(
