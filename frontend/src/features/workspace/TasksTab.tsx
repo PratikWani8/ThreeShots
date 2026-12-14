@@ -114,11 +114,11 @@ export function TasksTab({ event }: { event: EventItem }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-4 shadow-card">
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative">
             <Search
-              className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#8D96A5]"
+              className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-mutedText"
               aria-hidden="true"
             />
             <input
@@ -127,7 +127,7 @@ export function TasksTab({ event }: { event: EventItem }) {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search tasks or roles..."
-              className="w-48 rounded border border-[#252A32] bg-[#08090B] py-1.5 pl-8 pr-2.5 text-xs placeholder-[#8D96A5]"
+              className="w-48 rounded border border-border bg-inputBg py-1.5 pl-8 pr-2.5 text-xs placeholder-mutedText"
             />
           </div>
 
@@ -135,7 +135,7 @@ export function TasksTab({ event }: { event: EventItem }) {
             aria-label="Filter tasks by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded border border-[#252A32] bg-[#08090B] px-2.5 py-1.5 text-xs"
+            className="rounded border border-border bg-inputBg px-2.5 py-1.5 text-xs"
           >
             <option value="all">All statuses</option>
             <option value="pending">Pending</option>
@@ -148,7 +148,7 @@ export function TasksTab({ event }: { event: EventItem }) {
             aria-label="Filter tasks by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded border border-[#252A32] bg-[#08090B] px-2.5 py-1.5 text-xs"
+            className="rounded border border-border bg-inputBg px-2.5 py-1.5 text-xs"
           >
             <option value="all">All priorities</option>
             <option value="critical">Critical</option>
@@ -163,7 +163,7 @@ export function TasksTab({ event }: { event: EventItem }) {
             type="button"
             onClick={handleExportCsv}
             disabled={tasks.length === 0}
-            className="inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#191D23] px-3 py-1.5 text-xs text-[#F5F5F5] disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs text-primaryText disabled:opacity-40"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             Export CSV
@@ -171,7 +171,7 @@ export function TasksTab({ event }: { event: EventItem }) {
           <button
             type="button"
             onClick={() => setShowAdd(true)}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B]"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-semibold text-accentFg hover:bg-accentHover"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             Add Task
@@ -186,9 +186,9 @@ export function TasksTab({ event }: { event: EventItem }) {
           description="Run AI Planning to generate a dependency-aware task breakdown or add a task manually."
         />
       ) : (
-        <div className="overflow-x-auto rounded-md border border-[#252A32] bg-[#13161B]">
+        <div className="overflow-x-auto rounded-md border border-border bg-card shadow-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
+            <thead className="border-b border-border bg-sidebar text-[11px] uppercase text-mutedText">
               <tr>
                 <th scope="col" className="px-4 py-2.5">
                   ID
@@ -213,24 +213,24 @@ export function TasksTab({ event }: { event: EventItem }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#252A32]">
+            <tbody className="divide-y divide-border">
               {filtered.map((t) => (
-                <tr key={t._id} className="hover:bg-[#191D23]/40">
-                  <td className="px-4 py-3 font-mono text-[#8D96A5]">{t.externalId}</td>
+                <tr key={t._id} className="hover:bg-surface/40">
+                  <td className="px-4 py-3 font-mono text-mutedText">{t.externalId}</td>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-[#F5F5F5]">{t.title}</div>
+                    <div className="font-medium text-primaryText">{t.title}</div>
                     {t.description && (
-                      <div className="mt-0.5 text-[11px] text-[#9299A4]">{t.description}</div>
+                      <div className="mt-0.5 text-[11px] text-secondaryText">{t.description}</div>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge label={t.priority} tone={getVerificationTone(t.priority)} />
                   </td>
-                  <td className="px-4 py-3 text-[#9299A4]">{t.assignedRole}</td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#8D96A5]">
+                  <td className="px-4 py-3 text-secondaryText">{t.assignedRole}</td>
+                  <td className="px-4 py-3 font-mono text-[11px] text-mutedText">
                     {t.dependencies.length > 0 ? t.dependencies.join(', ') : '—'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[#9299A4]">
+                  <td className="px-4 py-3 font-mono text-secondaryText">
                     {formatDateShort(t.deadline)}
                   </td>
                   <td className="px-4 py-3">
@@ -243,7 +243,7 @@ export function TasksTab({ event }: { event: EventItem }) {
                           status: e.target.value as TaskItem['status'],
                         })
                       }
-                      className="rounded border border-[#252A32] bg-[#08090B] px-2 py-1 text-xs"
+                      className="rounded border border-border bg-inputBg px-2 py-1 text-xs"
                     >
                       <option value="pending">pending</option>
                       <option value="in_progress">in_progress</option>
@@ -260,8 +260,8 @@ export function TasksTab({ event }: { event: EventItem }) {
 
       {/* Workhorse Execution Checklist */}
       {checklist.length > 0 && (
-        <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
-          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+        <div className="rounded-md border border-border bg-card p-4 shadow-card">
+          <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-secondaryText">
             Workhorse Actionable Checklist ({checklist.filter((c) => c.completed).length}/
             {checklist.length} done)
           </h3>
@@ -269,7 +269,7 @@ export function TasksTab({ event }: { event: EventItem }) {
             {checklist.map((item) => (
               <li
                 key={item.stepId}
-                className="flex items-center justify-between gap-3 rounded border border-[#252A32] bg-[#191D23]/60 px-3 py-2"
+                className="flex items-center justify-between gap-3 rounded border border-border bg-surface/60 px-3 py-2"
               >
                 <label className="flex cursor-pointer items-center gap-2.5">
                   <input
@@ -278,15 +278,15 @@ export function TasksTab({ event }: { event: EventItem }) {
                     onChange={(e) =>
                       checklistMutation.mutate({ stepId: item.stepId, completed: e.target.checked })
                     }
-                    className="h-3.5 w-3.5 rounded border-[#252A32]"
+                    className="h-3.5 w-3.5 rounded border-border"
                   />
                   <span
-                    className={item.completed ? 'line-through text-[#8D96A5]' : 'text-[#F5F5F5]'}
+                    className={item.completed ? 'line-through text-mutedText' : 'text-primaryText'}
                   >
                     {item.action}
                   </span>
                 </label>
-                <div className="flex shrink-0 items-center gap-2 text-[11px] text-[#8D96A5]">
+                <div className="flex shrink-0 items-center gap-2 text-[11px] text-mutedText">
                   {item.taskRef && <span className="font-mono">{item.taskRef}</span>}
                   <span>{item.ownerRole}</span>
                 </div>
@@ -313,7 +313,7 @@ export function TasksTab({ event }: { event: EventItem }) {
             placeholder="Task title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <textarea
             aria-label="Task description"
@@ -321,14 +321,14 @@ export function TasksTab({ event }: { event: EventItem }) {
             placeholder="Description & completion criteria"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
               aria-label="Task priority"
               value={priority}
               onChange={(e) => setPriority(e.target.value as typeof priority)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              className="rounded border border-border bg-inputBg px-2 py-2"
             >
               <option value="critical">critical</option>
               <option value="high">high</option>
@@ -340,7 +340,7 @@ export function TasksTab({ event }: { event: EventItem }) {
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              className="rounded border border-border bg-inputBg px-2 py-2"
             />
           </div>
           <input
@@ -348,20 +348,20 @@ export function TasksTab({ event }: { event: EventItem }) {
             placeholder="Assigned role"
             value={assignedRole}
             onChange={(e) => setAssignedRole(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setShowAdd(false)}
-              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+              className="rounded border border-border px-3 py-1.5 text-secondaryText"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+              className="rounded bg-accent px-4 py-1.5 font-semibold text-accentFg hover:bg-accentHover"
             >
               Create Task
             </button>
