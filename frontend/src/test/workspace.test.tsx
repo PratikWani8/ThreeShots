@@ -418,6 +418,59 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
+        if (url.includes('/layout/optimize')) {
+          return new Response(
+            JSON.stringify({
+              proposedLayout: {
+                widthMeters: 40,
+                depthMeters: 25,
+                elements: [
+                  {
+                    id: 'ai-stage',
+                    type: 'stage',
+                    label: 'AI Main Stage',
+                    x: 20,
+                    y: 4,
+                    width: 8,
+                    depth: 4,
+                  },
+                  {
+                    id: 'ai-seating',
+                    type: 'seating',
+                    label: 'AI Seating',
+                    x: 20,
+                    y: 14,
+                    width: 22,
+                    depth: 12,
+                    capacity: 250,
+                  },
+                  {
+                    id: 'ai-ent',
+                    type: 'entrance',
+                    label: 'Main Entrance',
+                    x: 4,
+                    y: 23,
+                    width: 3,
+                    depth: 1.5,
+                  },
+                  {
+                    id: 'ai-exit',
+                    type: 'emergency_exit',
+                    label: 'Emergency Exit',
+                    x: 36,
+                    y: 23,
+                    width: 3,
+                    depth: 1.5,
+                  },
+                ],
+              },
+              rationale: 'Expanded floor footprint and seating capacity with clear aisles.',
+              changes: ['Expanded venue to 40m x 25m', 'Added emergency exit and 250 seats'],
+              warnings: [],
+            }),
+            { status: 200 }
+          );
+        }
         if (url.includes('/api/events/')) {
           return new Response(JSON.stringify({ event: sampleEvent }), { status: 200 });
         }
@@ -472,6 +525,10 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
       key: 'ArrowRight',
     });
     expect(screen.getByLabelText(/^X \(m\)$/i)).toHaveValue(20.5);
+
+    await user.click(screen.getByRole('button', { name: /Optimize with AI/i }));
+    expect(await screen.findByText(/AI Layout Optimization Applied/i)).toBeInTheDocument();
+    expect(screen.getByText(/40m × 25m/i)).toBeInTheDocument();
 
     expect((await axe.run(twin.container)).violations).toEqual([]);
     twin.unmount();
