@@ -169,6 +169,23 @@ When `ENABLE_DEMO_LOGIN=true` (default in non-production), the **Quick Login** b
 
 ---
 
+## Docker & Production Deployment
+
+ThreeShots ships with multi-stage production Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`), Nginx reverse-proxy configuration (`frontend/nginx.conf` for `/api/` and `/socket.io/` WebSockets), and `docker-compose.yml` (`mongodb`, `backend`, `frontend`).
+
+```bash
+# 1. Create Docker env file from template and set a strong >=32-char JWT_SECRET + Groq keys
+cp .env.docker.example .env.docker
+
+# 2. Build and start MongoDB, Backend API, and Nginx Frontend (http://localhost:8080)
+docker compose --env-file .env.docker up -d --build
+
+# 3. Optional: seed demo accounts in the running backend container (requires ENABLE_DEMO_LOGIN=true)
+docker compose exec backend node dist/scripts/seed.js
+```
+
+---
+
 ## Verification & Testing
 
 ```bash
