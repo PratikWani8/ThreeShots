@@ -344,8 +344,8 @@ export function AgentControlCenterTab({
   return (
     <div className="space-y-4">
       {/* Control Header */}
-      <div className="flex flex-col justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4 sm:flex-row sm:items-center">
-        <div>
+      <div className="flex flex-col justify-between gap-4 rounded-md border border-[#252A32] bg-[#13161B] p-4 lg:flex-row lg:items-start">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
             <h2 className="text-sm font-semibold">Live Agent Control Center</h2>
             <StatusBadge
@@ -360,7 +360,7 @@ export function AgentControlCenterTab({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {event.verificationStatus === 'requires_manual_review' && (
             <button
               type="button"
