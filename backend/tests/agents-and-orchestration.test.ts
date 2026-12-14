@@ -9,6 +9,7 @@ import { callStructuredAgent, LLMTransport } from '../src/agents/groqClient.js';
 import { runMastermindAgent } from '../src/agents/mastermind.js';
 import { runWorkhorseAgent } from '../src/agents/workhorse.js';
 import { runDevilsAdvocateAgent } from '../src/agents/devilsAdvocate.js';
+import { optimizeVenueLayoutWithAI } from '../src/agents/layoutOptimizer.js';
 import {
   validateTaskGraph,
   validateSchedule,
@@ -591,5 +592,140 @@ describe('AI Agents, Groq Client & Orchestration Edge Cases', () => {
     const sch = await Schedule.findOne({ eventId }).lean();
     expect(sch?.executionChecklist).toHaveLength(1);
     expect(sch?.executionChecklist[0].action).toContain('Test projector');
+  });
+
+  it('optimizes venue layout with AI and eliminates all overlaps and capacity shortfalls deterministically', async () => {
+    const layoutTransport: LLMTransport = async () =>
+      JSON.stringify({
+        widthMeters: 28,
+        depthMeters: 20,
+        elements: [
+          { id: 'st1', type: 'stage', label: 'Main Stage', x: 14, y: 4, width: 8, depth: 4 },
+          {
+            id: 's1',
+            type: 'seating',
+            label: 'Primary Seating 1',
+            x: 10,
+            y: 6,
+            width: 12,
+            depth: 6,
+            capacity: 110,
+          },
+          {
+            id: 's2',
+            type: 'seating',
+            label: 'Primary Seating 2',
+            x: 18,
+            y: 6,
+            width: 12,
+            depth: 6,
+            capacity: 110,
+          },
+          {
+            id: 's3',
+            type: 'seating',
+            label: 'Primary Seating 3',
+            x: 9,
+            y: 14,
+            width: 10,
+            depth: 6,
+            capacity: 100,
+          },
+          {
+            id: 's4',
+            type: 'seating',
+            label: 'Primary Seating 4',
+            x: 20,
+            y: 18,
+            width: 10,
+            depth: 6,
+            capacity: 100,
+          },
+          {
+            id: 's5',
+            type: 'seating',
+            label: 'Primary Seating 5',
+            x: 15,
+            y: 15,
+            width: 8,
+            depth: 6,
+            capacity: 90,
+          },
+          {
+            id: 'av1',
+            type: 'equipment',
+            label: 'AV Control Desk',
+            x: 8,
+            y: 12,
+            width: 4,
+            depth: 2,
+          },
+          {
+            id: 'cat1',
+            type: 'food_counter',
+            label: 'Catering Counter',
+            x: 25,
+            y: 16,
+            width: 4,
+            depth: 6,
+          },
+          {
+            id: 'ent1',
+            type: 'entrance',
+            label: 'Main Entrance',
+            x: 14,
+            y: 18,
+            width: 4,
+            depth: 2,
+          },
+          {
+            id: 'ex1',
+            type: 'emergency_exit',
+            label: 'Emergency Exit Left',
+            x: 999,
+            y: 8,
+            width: 3,
+            depth: 2,
+          },
+          {
+            id: 'ex2',
+            type: 'emergency_exit',
+            label: 'Emergency Exit Right',
+            x: 27,
+            y: 8,
+            width: 3,
+            depth: 2,
+          },
+        ],
+        rationale: 'Expanded seating capacity for 650 guests and added clear emergency egress.',
+        changes: [
+          'Scaled seating zones to cover 650 guests',
+          'Repositioned zones into non-overlapping rows with aisles',
+        ],
+      });
+
+    const result = await optimizeVenueLayoutWithAI(
+      {
+        name: 'Mega Summit',
+        category: 'Conference',
+        guestCount: 650,
+        location: 'Bengaluru',
+        isOutdoor: false,
+      },
+      { widthMeters: 30, depthMeters: 20, elements: [] },
+      layoutTransport
+    );
+
+    expect(result.warnings).toEqual([]);
+    expect(
+      result.proposedLayout.widthMeters * result.proposedLayout.depthMeters
+    ).toBeGreaterThanOrEqual(650 * 1.2);
+    const totalSeats = result.proposedLayout.elements
+      .filter((e) => e.type === 'seating')
+      .reduce((sum, e) => sum + (e.capacity || 0), 0);
+    expect(totalSeats).toBeGreaterThanOrEqual(650);
+    const exit = result.proposedLayout.elements.find((e) => e.id === 'ex1')!;
+    expect(exit.x).toBeLessThanOrEqual(result.proposedLayout.widthMeters - exit.width / 2);
+    expect(result.changes).toHaveLength(2);
   });
 });

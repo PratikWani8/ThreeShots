@@ -64,34 +64,40 @@ export const createEventSchema = baseEventSchema.refine(
   { message: 'End time must be after start time', path: ['endTime'] }
 );
 
+export const venueLayoutElementSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum([
+    'stage',
+    'seating',
+    'entrance',
+    'exit',
+    'emergency_exit',
+    'food_counter',
+    'equipment',
+  ]),
+  label: z.string().trim().min(1).max(80),
+  x: z.coerce.number(),
+  y: z.coerce.number(),
+  width: z.coerce.number().min(0.5),
+  depth: z.coerce.number().min(0.5),
+  capacity: z.coerce.number().min(0).optional(),
+});
+
+export const venueLayoutSchema = z.object({
+  widthMeters: z.coerce.number().min(5).max(300),
+  depthMeters: z.coerce.number().min(5).max(300),
+  elements: z.array(venueLayoutElementSchema).max(80),
+});
+
+export const aiLayoutOptimizationOutputSchema = venueLayoutSchema.extend({
+  elements: z.array(venueLayoutElementSchema).min(1).max(60),
+  rationale: z.string().min(5).max(1500),
+  changes: z.array(z.string()).min(1).max(15),
+});
+
 export const updateEventSchema = baseEventSchema.partial().extend({
   status: z.enum(['draft', 'planning', 'planned', 'active', 'completed']).optional(),
-  venueLayout: z
-    .object({
-      widthMeters: z.number().min(5).max(300),
-      depthMeters: z.number().min(5).max(300),
-      elements: z.array(
-        z.object({
-          id: z.string(),
-          type: z.enum([
-            'stage',
-            'seating',
-            'entrance',
-            'exit',
-            'emergency_exit',
-            'food_counter',
-            'equipment',
-          ]),
-          label: z.string().min(1).max(80),
-          x: z.number(),
-          y: z.number(),
-          width: z.number().min(0.5),
-          depth: z.number().min(0.5),
-          capacity: z.number().min(0).optional(),
-        })
-      ),
-    })
-    .optional(),
+  venueLayout: venueLayoutSchema.optional(),
 });
 
 export const scheduleUpdateSchema = z.object({

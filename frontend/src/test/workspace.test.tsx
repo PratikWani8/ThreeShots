@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -17,6 +17,7 @@ import { ReportsTab } from '../features/workspace/ReportsTab';
 import { ScheduleTab } from '../features/workspace/ScheduleTab';
 import { AgentControlCenterTab } from '../features/workspace/AgentControlCenterTab';
 import { DigitalTwinTab } from '../features/workspace/DigitalTwinTab';
+import { clampElementPosition } from '../features/workspace/digitalTwinUtils';
 import { EventWorkspacePage } from '../pages/EventWorkspacePage';
 import { EventItem } from '../types';
 
@@ -417,6 +418,59 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
+        if (url.includes('/layout/optimize')) {
+          return new Response(
+            JSON.stringify({
+              proposedLayout: {
+                widthMeters: 40,
+                depthMeters: 25,
+                elements: [
+                  {
+                    id: 'ai-stage',
+                    type: 'stage',
+                    label: 'AI Main Stage',
+                    x: 20,
+                    y: 4,
+                    width: 8,
+                    depth: 4,
+                  },
+                  {
+                    id: 'ai-seating',
+                    type: 'seating',
+                    label: 'AI Seating',
+                    x: 20,
+                    y: 14,
+                    width: 22,
+                    depth: 12,
+                    capacity: 250,
+                  },
+                  {
+                    id: 'ai-ent',
+                    type: 'entrance',
+                    label: 'Main Entrance',
+                    x: 4,
+                    y: 23,
+                    width: 3,
+                    depth: 1.5,
+                  },
+                  {
+                    id: 'ai-exit',
+                    type: 'emergency_exit',
+                    label: 'Emergency Exit',
+                    x: 36,
+                    y: 23,
+                    width: 3,
+                    depth: 1.5,
+                  },
+                ],
+              },
+              rationale: 'Expanded floor footprint and seating capacity with clear aisles.',
+              changes: ['Expanded venue to 40m x 25m', 'Added emergency exit and 250 seats'],
+              warnings: [],
+            }),
+            { status: 200 }
+          );
+        }
         if (url.includes('/api/events/')) {
           return new Response(JSON.stringify({ event: sampleEvent }), { status: 200 });
         }
@@ -424,12 +478,58 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
       })
     );
 
-    // DigitalTwinTab 2D interactive floor plan + axe-core
+    // DigitalTwinTab 2D interactive floor plan, drag-and-drop, keyboard nudging + axe-core
+    expect(clampElementPosition(999, -20, 4, 2, 30, 20, 0.5)).toEqual({ x: 28, y: 1 });
     const twin = renderWithProviders(<DigitalTwinTab event={sampleEvent} />);
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: /2D Plan/i }));
+    const svgEl = screen.getByTestId('digital-twin-2d-svg');
+    vi.spyOn(svgEl, 'getBoundingClientRect').mockReturnValue({
+      left: 0,
+      top: 0,
+      width: 300,
+      height: 200,
+      right: 300,
+      bottom: 200,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
     await user.click(screen.getByRole('button', { name: /^stage$/i }));
     expect(screen.getByLabelText(/Element label/i)).toBeInTheDocument();
+    expect(screen.getByText('Unsaved changes')).toBeInTheDocument();
+
+    const stageGroup = screen.getByRole('button', { name: /^Move stage 1/i });
+    fireEvent(
+      stageGroup,
+      Object.assign(new MouseEvent('pointerdown', { bubbles: true, clientX: 150, clientY: 100 }), {
+        pointerId: 1,
+      })
+    );
+    fireEvent(
+      svgEl,
+      Object.assign(new MouseEvent('pointermove', { bubbles: true, clientX: 200, clientY: 140 }), {
+        pointerId: 1,
+      })
+    );
+    fireEvent(
+      svgEl,
+      Object.assign(new MouseEvent('pointerup', { bubbles: true }), {
+        pointerId: 1,
+      })
+    );
+    expect(screen.getByLabelText(/^X \(m\)$/i)).toHaveValue(20);
+    expect(screen.getByLabelText(/^Y \(m\)$/i)).toHaveValue(14);
+
+    fireEvent.keyDown(screen.getByRole('button', { name: /^Move stage 1/i }), {
+      key: 'ArrowRight',
+    });
+    expect(screen.getByLabelText(/^X \(m\)$/i)).toHaveValue(20.5);
+
+    await user.click(screen.getByRole('button', { name: /Optimize with AI/i }));
+    expect(await screen.findByText(/AI Layout Optimization Applied/i)).toBeInTheDocument();
+    expect(screen.getByText(/40m × 25m/i)).toBeInTheDocument();
+
     expect((await axe.run(twin.container)).violations).toEqual([]);
     twin.unmount();
 

@@ -7,6 +7,7 @@ import riskRoutes from './workspace/riskRoutes.js';
 import vendorRoutes from './workspace/vendorRoutes.js';
 import guestRoutes from './workspace/guestRoutes.js';
 import reportRoutes from './workspace/reportRoutes.js';
+import layoutRoutes from './workspace/layoutRoutes.js';
 
 const router = Router({ mergeParams: true });
 
@@ -18,5 +19,6 @@ router.use(riskRoutes);
 router.use(vendorRoutes);
 router.use(guestRoutes);
 router.use(reportRoutes);
+router.use(layoutRoutes);
 
 export default router;
