@@ -161,7 +161,7 @@ export function CreateEventPage() {
         </div>
 
         {/* Stepper */}
-        <div className="mb-6 grid grid-cols-4 gap-2">
+        <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {STEPS.map((label, idx) => (
             <button
               key={label}
