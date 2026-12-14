@@ -20,6 +20,7 @@ import { logActivity } from '../utils/activityLogger.js';
 import { orchestrateEventPlan } from '../orchestration/orchestrator.js';
 import { orchestrationLimiter } from '../middleware/rateLimiter.js';
 import { getWeatherForecast } from '../services/weatherService.js';
+import { emitEventUpdate } from '../sockets/socketServer.js';
 import eventWorkspaceRoutes from './eventWorkspaceRoutes.js';
 
 const router = Router();
@@ -307,6 +308,47 @@ router.get(
         lastOrchestrationAt: req.eventDoc!.lastOrchestrationAt,
         latestAudit,
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+);
+
+// Accept Manual Review (organizer/admin explicit sign-off)
+router.post(
+  '/:id/verification/accept',
+  verifyEventOwnership,
+  async (req: EventScopedRequest, res: Response, next: NextFunction) => {
+    try {
+      const event = req.eventDoc!;
+      if (event.verificationStatus !== 'requires_manual_review') {
+        res.status(400).json({
+          error: 'Only events requiring manual review can be manually approved.',
+        });
+        return;
+      }
+
+      event.verificationStatus = 'verified';
+      event.verificationSummary = `Manually reviewed and approved by ${req.user!.name} on ${new Date().toISOString().split('T')[0]}.`;
+      if (event.status === 'draft' || event.status === 'planning') {
+        event.status = 'planned';
+      }
+      await event.save();
+
+      await logActivity({
+        eventId: event._id,
+        userId: req.user!.id,
+        actor: req.user!.name,
+        action: 'MANUAL_REVIEW_ACCEPTED',
+        details: event.verificationSummary,
+      });
+
+      emitEventUpdate(event._id.toString(), 'plan:updated', {
+        verificationStatus: event.verificationStatus,
+        verificationSummary: event.verificationSummary,
+      });
+
+      res.json({ event });
     } catch (err) {
       next(err);
     }
