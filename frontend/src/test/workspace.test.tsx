@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axe from 'axe-core';
 import { AuthProvider } from '../hooks/useAuth';
+import { ThemeProvider } from '../hooks/useTheme';
 import { ProtectedRoute } from '../components/ProtectedRoute';
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage';
 import { AdminDashboardPage } from '../pages/AdminDashboardPage';
@@ -26,11 +27,13 @@ function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
@@ -69,6 +72,8 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
     vi.restoreAllMocks();
   });
 
