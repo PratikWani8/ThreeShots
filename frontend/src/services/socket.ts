@@ -15,7 +15,7 @@ export function getSocket(): Socket | null {
     socket.disconnect();
   }
 
-  socket = io(API_BASE, {
+  socket = io(API_BASE || undefined, {
     auth: { token },
     transports: ['websocket', 'polling'],
   });
