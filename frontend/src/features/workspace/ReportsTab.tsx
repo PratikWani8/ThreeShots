@@ -189,10 +189,10 @@ export function ReportsTab({ event }: { event: EventItem }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-5 shadow-card">
         <div>
           <h2 className="text-sm font-semibold">Event Report Generator</h2>
-          <p className="mt-1 text-xs text-[#9299A4]">
+          <p className="mt-1 text-xs text-secondaryText">
             Export a verified 10-section PDF dossier or CSV financial and task datasets.
           </p>
         </div>
@@ -202,7 +202,7 @@ export function ReportsTab({ event }: { event: EventItem }) {
             type="button"
             disabled={!data}
             onClick={downloadBudgetCsv}
-            className="inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#191D23] px-3 py-2 text-xs text-[#F5F5F5]"
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-2 text-xs text-primaryText"
           >
             <Table className="h-3.5 w-3.5" />
             Financial CSV
@@ -211,7 +211,7 @@ export function ReportsTab({ event }: { event: EventItem }) {
             type="button"
             disabled={!data}
             onClick={downloadTasksCsv}
-            className="inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#191D23] px-3 py-2 text-xs text-[#F5F5F5]"
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-2 text-xs text-primaryText"
           >
             <Table className="h-3.5 w-3.5" />
             Tasks CSV
@@ -220,7 +220,7 @@ export function ReportsTab({ event }: { event: EventItem }) {
             type="button"
             disabled={!data}
             onClick={downloadPdf}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-4 py-2 text-xs font-semibold text-[#08090B]"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 text-xs font-semibold text-accentFg hover:bg-accentHover"
           >
             <FileDown className="h-3.5 w-3.5" />
             Download PDF Report
@@ -230,9 +230,9 @@ export function ReportsTab({ event }: { event: EventItem }) {
 
       {data && (
         <div className="grid gap-4 md:grid-cols-2">
-          <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs space-y-2">
-            <div className="font-semibold text-[#F5F5F5]">Report Contents Preview</div>
-            <ul className="list-disc space-y-1 pl-5 text-[#9299A4]">
+          <div className="space-y-2 rounded-md border border-border bg-card p-4 text-xs shadow-card">
+            <div className="font-semibold text-primaryText">Report Contents Preview</div>
+            <ul className="list-disc space-y-1 pl-5 text-secondaryText">
               <li>1. Event Overview &amp; 2. Requirements ({data.event.category})</li>
               <li>3. Final Schedule ({data.schedule?.activities.length || 0} activities)</li>
               <li>
@@ -249,18 +249,18 @@ export function ReportsTab({ event }: { event: EventItem }) {
             </ul>
           </div>
 
-          <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs space-y-2">
-            <div className="font-semibold text-[#F5F5F5]">Operational Snapshot</div>
+          <div className="space-y-2 rounded-md border border-border bg-card p-4 text-xs shadow-card">
+            <div className="font-semibold text-primaryText">Operational Snapshot</div>
             <div className="grid grid-cols-2 gap-2 pt-1">
-              <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                <div className="text-[#8D96A5]">Guests Invited / Checked In</div>
-                <div className="mt-1 font-mono text-[#F5F5F5]">
+              <div className="rounded border border-border bg-surface p-2.5">
+                <div className="text-mutedText">Guests Invited / Checked In</div>
+                <div className="mt-1 font-mono text-primaryText">
                   {data.guestSummary.totalInvited} / {data.guestSummary.checkedIn}
                 </div>
               </div>
-              <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                <div className="text-[#8D96A5]">Vendors Tracked</div>
-                <div className="mt-1 font-mono text-[#F5F5F5]">{data.vendors.length}</div>
+              <div className="rounded border border-border bg-surface p-2.5">
+                <div className="text-mutedText">Vendors Tracked</div>
+                <div className="mt-1 font-mono text-primaryText">{data.vendors.length}</div>
               </div>
             </div>
           </div>

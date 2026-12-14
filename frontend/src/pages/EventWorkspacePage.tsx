@@ -100,7 +100,7 @@ export function EventWorkspacePage() {
                   deleteMutation.mutate();
                 }
               }}
-              className="rounded border border-[#252A32] p-1.5 text-[#9299A4] hover:border-[#EF7777]/50 hover:text-[#EF7777]"
+              className="rounded border border-border p-1.5 text-secondaryText hover:border-danger/50 hover:text-danger"
               aria-label={`Delete event ${event.name}`}
               title="Delete event"
             >
@@ -114,14 +114,14 @@ export function EventWorkspacePage() {
         <div
           role="status"
           aria-live="polite"
-          className="h-48 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]"
+          className="h-48 animate-pulse rounded-md border border-border bg-card shadow-card"
         >
           <span className="sr-only">Loading event workspace...</span>
         </div>
       ) : eventQuery.isError || !event ? (
         <div
           role="alert"
-          className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-6 text-xs text-[#EF7777]"
+          className="rounded-md border border-danger/30 bg-danger/10 p-6 text-xs text-danger"
         >
           Unable to load event workspace. You may not have access or the event does not exist.
         </div>
@@ -130,7 +130,7 @@ export function EventWorkspacePage() {
           <div
             role="tablist"
             aria-label="Event workspace sections"
-            className="flex gap-1 overflow-x-auto border-b border-[#252A32] pb-2"
+            className="flex gap-1 overflow-x-auto border-b border-border pb-2"
           >
             {TABS.map((tab) => {
               const selected = activeTab === tab.id;
@@ -144,8 +144,8 @@ export function EventWorkspacePage() {
                   onClick={() => setSearchParams({ tab: tab.id })}
                   className={`shrink-0 rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                     selected
-                      ? 'border border-[#252A32] bg-[#191D23] text-[#F5F5F5]'
-                      : 'border border-transparent text-[#9299A4] hover:text-[#F5F5F5]'
+                      ? 'border border-border bg-surface text-primaryText'
+                      : 'border border-transparent text-secondaryText hover:text-primaryText'
                   }`}
                 >
                   {tab.label}
@@ -160,7 +160,7 @@ export function EventWorkspacePage() {
                 <div
                   role="status"
                   aria-live="polite"
-                  className="h-40 animate-pulse rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs text-[#9299A4]"
+                  className="h-40 animate-pulse rounded-md border border-border bg-card p-4 text-xs text-secondaryText shadow-card"
                 >
                   Loading module...
                 </div>

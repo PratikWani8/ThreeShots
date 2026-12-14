@@ -9,7 +9,7 @@ interface BrandLogoProps {
 export function BrandLogo({
   showText = true,
   size = 'md',
-  textClassName = 'text-sm font-semibold tracking-tight text-[#F5F5F5]',
+  textClassName = 'text-sm font-semibold tracking-tight text-primaryText',
 }: BrandLogoProps) {
   const dimension = size === 'sm' ? 'h-5 w-5' : 'h-7 w-7';
 
@@ -19,7 +19,7 @@ export function BrandLogo({
         src="/ts_logo.png"
         alt={showText ? '' : 'ThreeShots'}
         aria-hidden={showText ? true : undefined}
-        className={`${dimension} shrink-0 rounded border border-[#252A32] bg-[#13161B] object-contain`}
+        className={`${dimension} shrink-0 rounded border border-border bg-card object-contain`}
       />
       {showText && <span className={`truncate ${textClassName}`}>ThreeShots</span>}
     </span>

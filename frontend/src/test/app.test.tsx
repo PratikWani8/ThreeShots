@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axe from 'axe-core';
 import { AuthProvider } from '../hooks/useAuth';
+import { ThemeProvider, THEME_STORAGE_KEY } from '../hooks/useTheme';
 import { LoginPage } from '../pages/LoginPage';
 import { RegisterPage } from '../pages/RegisterPage';
 import { CreateEventPage } from '../pages/CreateEventPage';
@@ -22,11 +23,13 @@ function renderWithProviders(ui: React.ReactElement, initialEntries = ['/']) {
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
 
@@ -65,7 +68,45 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
   beforeEach(() => {
     localStorage.clear();
     sessionStorage.clear();
+    document.documentElement.classList.remove('dark');
+    document.documentElement.style.colorScheme = 'light';
     vi.restoreAllMocks();
+  });
+
+  it('defaults to Light Mode, toggles to Dark Mode with localStorage persistence, and passes axe-core in both themes', async () => {
+    const user = userEvent.setup();
+    const { container, unmount } = renderWithProviders(<LandingPage />);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+
+    const toggleToDark = screen.getByRole('button', {
+      name: /Light mode, switch to dark mode/i,
+    });
+    expect(toggleToDark).toBeInTheDocument();
+
+    await user.click(toggleToDark);
+
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    expect(
+      screen.getByRole('button', { name: /Dark mode, switch to light mode/i })
+    ).toBeInTheDocument();
+
+    const darkResults = await axe.run(container);
+    expect(darkResults.violations).toEqual([]);
+
+    unmount();
+
+    // Re-mounting restores saved Dark Mode preference from localStorage
+    renderWithProviders(<LoginPage />);
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+    const toggleToLight = screen.getByRole('button', {
+      name: /Dark mode, switch to light mode/i,
+    });
+    await user.click(toggleToLight);
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
+    expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
   });
 
   it('sanitizes CSV formula injection and PDF control characters', () => {
@@ -203,6 +244,10 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
     const { container } = renderWithProviders(<DashboardPage />);
     expect(await screen.findByText('AI Summit 2026')).toBeInTheDocument();
     expect(screen.getByText('75%')).toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Light mode, switch to dark mode/i }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
 
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);

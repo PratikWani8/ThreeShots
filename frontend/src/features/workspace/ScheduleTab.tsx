@@ -10,9 +10,12 @@ import { apiRequest } from '../../services/api';
 import { EventItem, ScheduleActivity, ScheduleDoc } from '../../types';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { Modal } from '../../components/ui/Modal';
+import { getChartColors, useTheme } from '../../hooks/useTheme';
 
 export function ScheduleTab({ event }: { event: EventItem }) {
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
+  const calColors = getChartColors(isDark);
   const [editing, setEditing] = useState<ScheduleActivity | null>(null);
   const [showAdd, setShowAdd] = useState(false);
 
@@ -63,22 +66,25 @@ export function ScheduleTab({ event }: { event: EventItem }) {
   const activities = schedule?.activities || [];
   const conflicts = schedule?.conflicts || [];
 
-  const calendarEvents = activities.map((act) => ({
-    id: act.id,
-    title: `${act.title} (${act.assignedRole})`,
-    start: `${act.date}T${act.startTime}:00`,
-    end: `${act.date}T${act.endTime}:00`,
-    backgroundColor: conflicts.some((c) => c.activityAId === act.id || c.activityBId === act.id)
-      ? '#EF777722'
-      : act.isPreparation
-        ? '#E6B85C1A'
-        : '#8AA4FF1A',
-    borderColor: conflicts.some((c) => c.activityAId === act.id || c.activityBId === act.id)
-      ? '#EF7777'
-      : act.isPreparation
-        ? '#E6B85C'
-        : '#8AA4FF',
-  }));
+  const calendarEvents = activities.map((act) => {
+    const hasConflict = conflicts.some((c) => c.activityAId === act.id || c.activityBId === act.id);
+    return {
+      id: act.id,
+      title: `${act.title} (${act.assignedRole})`,
+      start: `${act.date}T${act.startTime}:00`,
+      end: `${act.date}T${act.endTime}:00`,
+      backgroundColor: hasConflict
+        ? `${calColors.danger}22`
+        : act.isPreparation
+          ? `${calColors.warning}1A`
+          : `${calColors.accent}1A`,
+      borderColor: hasConflict
+        ? calColors.danger
+        : act.isPreparation
+          ? calColors.warning
+          : calColors.accent,
+    };
+  });
 
   const handleSaveActivity = (e: React.FormEvent) => {
     e.preventDefault();
@@ -142,7 +148,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-4 shadow-card">
         <div className="flex items-center gap-3">
           <h2 className="text-sm font-semibold">Intelligent Event Schedule</h2>
           <StatusBadge
@@ -155,7 +161,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
             type="button"
             onClick={() => validateMutation.mutate()}
             disabled={validateMutation.isPending}
-            className="inline-flex items-center gap-1.5 rounded border border-[#252A32] bg-[#191D23] px-3 py-1.5 text-xs text-[#F5F5F5] hover:border-[#8AA4FF]/50"
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-surface px-3 py-1.5 text-xs text-primaryText hover:border-accent/50"
           >
             <RefreshCw
               className={`h-3.5 w-3.5 ${validateMutation.isPending ? 'animate-spin' : ''}`}
@@ -165,7 +171,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
           <button
             type="button"
             onClick={openNew}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B]"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-semibold text-accentFg hover:bg-accentHover"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Activity
@@ -175,7 +181,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
 
       {/* Deterministic Conflict Panel */}
       {conflicts.length > 0 && (
-        <div className="space-y-2 rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-4 text-xs text-[#EF7777]">
+        <div className="space-y-2 rounded-md border border-danger/30 bg-danger/10 p-4 text-xs text-danger">
           <div className="flex items-center gap-2 font-semibold">
             <AlertTriangle className="h-4 w-4" />
             Deterministic Exclusive-Resource / Timing Conflicts Detected
@@ -189,7 +195,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
       )}
 
       {/* FullCalendar View */}
-      <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="rounded-md border border-border bg-card p-4 shadow-card">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
           initialView="listWeek"
@@ -218,13 +224,13 @@ export function ScheduleTab({ event }: { event: EventItem }) {
       </div>
 
       {/* Activity Table with Exclusive Resources */}
-      <div className="rounded-md border border-[#252A32] bg-[#13161B]">
-        <div className="border-b border-[#252A32] px-4 py-3 text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+      <div className="rounded-md border border-border bg-card shadow-card">
+        <div className="border-b border-border px-4 py-3 text-xs font-semibold uppercase tracking-wider text-secondaryText">
           Scheduled &amp; Preparation Timeline ({activities.length})
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
+            <thead className="border-b border-border bg-sidebar text-[11px] uppercase text-mutedText">
               <tr>
                 <th scope="col" className="px-4 py-2.5">
                   Activity
@@ -246,28 +252,28 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#252A32]">
+            <tbody className="divide-y divide-border">
               {activities.map((act) => (
-                <tr key={act.id} className="hover:bg-[#191D23]/50">
+                <tr key={act.id} className="hover:bg-surface/50">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-[#F5F5F5]">{act.title}</div>
+                    <div className="font-medium text-primaryText">{act.title}</div>
                     {act.description && (
-                      <div className="text-[11px] text-[#8D96A5]">{act.description}</div>
+                      <div className="text-[11px] text-mutedText">{act.description}</div>
                     )}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[#9299A4]">
+                  <td className="px-4 py-3 font-mono text-secondaryText">
                     {act.date} · {act.startTime}–{act.endTime}
                   </td>
-                  <td className="px-4 py-3 text-[#9299A4]">{act.assignedRole}</td>
+                  <td className="px-4 py-3 text-secondaryText">{act.assignedRole}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {act.exclusiveResources.length === 0 ? (
-                        <span className="text-[#8D96A5]">None</span>
+                        <span className="text-mutedText">None</span>
                       ) : (
                         act.exclusiveResources.map((r) => (
                           <span
                             key={r}
-                            className="rounded border border-[#252A32] bg-[#191D23] px-1.5 py-0.5 text-[10px] text-[#9299A4]"
+                            className="rounded border border-border bg-surface px-1.5 py-0.5 text-[10px] text-secondaryText"
                           >
                             {r}
                           </span>
@@ -286,7 +292,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                       <button
                         type="button"
                         onClick={() => openEdit(act)}
-                        className="text-[#8AA4FF] hover:underline"
+                        className="text-accentText hover:underline"
                       >
                         Edit
                       </button>
@@ -296,7 +302,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                         onClick={() =>
                           saveMutation.mutate(activities.filter((a) => a.id !== act.id))
                         }
-                        className="text-[#EF7777] hover:opacity-80"
+                        className="text-danger hover:opacity-80"
                         title="Remove activity"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -322,7 +328,7 @@ export function ScheduleTab({ event }: { event: EventItem }) {
             {editing ? 'Edit Activity' : 'Add Schedule Activity'}
           </h3>
           <div>
-            <label htmlFor="sch-title" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sch-title" className="mb-1 block text-secondaryText">
               Title
             </label>
             <input
@@ -330,12 +336,12 @@ export function ScheduleTab({ event }: { event: EventItem }) {
               required
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2"
             />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
-              <label htmlFor="sch-date" className="mb-1 block text-[#9299A4]">
+              <label htmlFor="sch-date" className="mb-1 block text-secondaryText">
                 Date
               </label>
               <input
@@ -344,11 +350,11 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 required
                 value={form.date}
                 onChange={(e) => setForm({ ...form, date: e.target.value })}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+                className="w-full rounded border border-border bg-inputBg px-2 py-2"
               />
             </div>
             <div>
-              <label htmlFor="sch-start" className="mb-1 block text-[#9299A4]">
+              <label htmlFor="sch-start" className="mb-1 block text-secondaryText">
                 Start
               </label>
               <input
@@ -357,11 +363,11 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 required
                 value={form.startTime}
                 onChange={(e) => setForm({ ...form, startTime: e.target.value })}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+                className="w-full rounded border border-border bg-inputBg px-2 py-2"
               />
             </div>
             <div>
-              <label htmlFor="sch-end" className="mb-1 block text-[#9299A4]">
+              <label htmlFor="sch-end" className="mb-1 block text-secondaryText">
                 End
               </label>
               <input
@@ -370,24 +376,24 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 required
                 value={form.endTime}
                 onChange={(e) => setForm({ ...form, endTime: e.target.value })}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+                className="w-full rounded border border-border bg-inputBg px-2 py-2"
               />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="sch-role" className="mb-1 block text-[#9299A4]">
+              <label htmlFor="sch-role" className="mb-1 block text-secondaryText">
                 Assigned Role
               </label>
               <input
                 id="sch-role"
                 value={form.assignedRole}
                 onChange={(e) => setForm({ ...form, assignedRole: e.target.value })}
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+                className="w-full rounded border border-border bg-inputBg px-3 py-2"
               />
             </div>
             <div>
-              <label htmlFor="sch-res" className="mb-1 block text-[#9299A4]">
+              <label htmlFor="sch-res" className="mb-1 block text-secondaryText">
                 Exclusive Resources (comma-sep)
               </label>
               <input
@@ -395,11 +401,11 @@ export function ScheduleTab({ event }: { event: EventItem }) {
                 value={resourcesText}
                 onChange={(e) => setResourcesText(e.target.value)}
                 placeholder="Main Stage, AV Rig"
-                className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+                className="w-full rounded border border-border bg-inputBg px-3 py-2"
               />
             </div>
           </div>
-          <label className="flex items-center gap-2 text-[#9299A4]">
+          <label className="flex items-center gap-2 text-secondaryText">
             <input
               type="checkbox"
               checked={form.isPreparation}
@@ -411,14 +417,14 @@ export function ScheduleTab({ event }: { event: EventItem }) {
             <button
               type="button"
               onClick={() => setShowAdd(false)}
-              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+              className="rounded border border-border px-3 py-1.5 text-secondaryText"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saveMutation.isPending}
-              className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+              className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-1.5 font-semibold text-accentFg hover:bg-accentHover"
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               Save &amp; Validate

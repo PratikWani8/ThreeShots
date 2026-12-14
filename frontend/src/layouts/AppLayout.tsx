@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { BrandLogo } from '../components/ui/BrandLogo';
+import { ThemeToggle } from '../components/ui/ThemeToggle';
 
 export interface BreadcrumbItem {
   label: string;
@@ -58,16 +59,16 @@ export function AppLayout({
   };
 
   const SidebarContent = (
-    <div className="flex h-full flex-col justify-between border-r border-[#252A32] bg-[#0D0F12]">
+    <div className="flex h-full flex-col justify-between border-r border-border bg-sidebar">
       <div>
-        <div className="flex h-14 items-center justify-between border-b border-[#252A32] px-3.5">
+        <div className="flex h-14 items-center justify-between border-b border-border px-3.5">
           <Link to="/dashboard" className="flex items-center overflow-hidden">
             <BrandLogo showText={!collapsed} />
           </Link>
           <button
             type="button"
             onClick={() => setCollapsed((c) => !c)}
-            className="hidden rounded p-1 text-[#9299A4] hover:bg-[#191D23] hover:text-[#F5F5F5] lg:inline-flex"
+            className="hidden rounded p-1 text-secondaryText hover:bg-surface hover:text-primaryText lg:inline-flex"
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!collapsed}
           >
@@ -80,7 +81,7 @@ export function AppLayout({
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            className="rounded p-1 text-[#9299A4] hover:bg-[#191D23] lg:hidden"
+            className="rounded p-1 text-secondaryText hover:bg-surface lg:hidden"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -99,12 +100,12 @@ export function AppLayout({
                 onClick={() => setMobileOpen(false)}
                 className={`flex items-center gap-2.5 rounded px-2.5 py-2 text-xs font-medium transition-colors ${
                   active
-                    ? 'border border-[#252A32] bg-[#191D23] text-[#F5F5F5]'
-                    : 'border border-transparent text-[#9299A4] hover:bg-[#13161B] hover:text-[#F5F5F5]'
+                    ? 'border border-border bg-surface text-primaryText'
+                    : 'border border-transparent text-secondaryText hover:bg-card hover:text-primaryText'
                 }`}
               >
                 <Icon
-                  className={`h-4 w-4 shrink-0 ${active ? 'text-[#8AA4FF]' : 'text-[#8D96A5]'}`}
+                  className={`h-4 w-4 shrink-0 ${active ? 'text-accentText' : 'text-mutedText'}`}
                   aria-hidden="true"
                 />
                 {!collapsed && <span className="truncate">{item.label}</span>}
@@ -114,19 +115,19 @@ export function AppLayout({
         </nav>
       </div>
 
-      <div className="border-t border-[#252A32] p-3">
+      <div className="border-t border-border p-3">
         {!collapsed && user && (
-          <div className="mb-2.5 rounded border border-[#252A32] bg-[#13161B] px-2.5 py-2">
-            <div className="truncate text-xs font-medium text-[#F5F5F5]">{user.name}</div>
-            <div className="mt-0.5 flex items-center justify-between text-[11px] text-[#8D96A5]">
+          <div className="mb-2.5 rounded border border-border bg-card px-2.5 py-2 shadow-card">
+            <div className="truncate text-xs font-medium text-primaryText">{user.name}</div>
+            <div className="mt-0.5 flex items-center justify-between text-[11px] text-mutedText">
               <span className="truncate">{user.email}</span>
             </div>
             <div className="mt-1 flex items-center gap-1.5">
-              <span className="rounded bg-[#191D23] px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-[#8AA4FF]">
+              <span className="rounded bg-surface px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-accentText">
                 {user.role}
               </span>
               {user.isDemo && (
-                <span className="rounded bg-[#E6B85C]/10 px-1.5 py-0.5 text-[10px] text-[#E6B85C]">
+                <span className="rounded bg-warning/10 px-1.5 py-0.5 text-[10px] text-warning">
                   Demo
                 </span>
               )}
@@ -136,7 +137,7 @@ export function AppLayout({
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-xs text-[#9299A4] hover:bg-[#191D23] hover:text-[#EF7777]"
+          className="flex w-full items-center gap-2 rounded px-2.5 py-1.5 text-xs text-secondaryText hover:bg-surface hover:text-danger"
         >
           <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
           {!collapsed && <span>Sign out</span>}
@@ -146,10 +147,10 @@ export function AppLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#08090B] text-[#F5F5F5]">
+    <div className="flex min-h-screen bg-canvas text-primaryText">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-[#8AA4FF] focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-[#08090B]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded focus:bg-accent focus:px-3 focus:py-2 focus:text-xs focus:font-semibold focus:text-accentFg"
       >
         Skip to main content
       </a>
@@ -173,7 +174,8 @@ export function AppLayout({
           <button
             type="button"
             aria-label="Close navigation overlay"
-            className="flex-1 bg-black/60"
+            className="flex-1"
+            style={{ backgroundColor: 'var(--ts-backdrop)' }}
             onClick={() => setMobileOpen(false)}
           />
         </div>
@@ -181,35 +183,35 @@ export function AppLayout({
 
       {/* Main area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#252A32] bg-[#08090B]/95 px-4 backdrop-blur-sm lg:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-canvas/95 px-4 backdrop-blur-sm lg:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
-              className="rounded p-1.5 text-[#9299A4] hover:bg-[#191D23] lg:hidden"
+              className="rounded p-1.5 text-secondaryText hover:bg-surface lg:hidden"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
             <nav
               aria-label="Breadcrumb"
-              className="flex min-w-0 items-center gap-1.5 text-xs text-[#9299A4]"
+              className="flex min-w-0 items-center gap-1.5 text-xs text-secondaryText"
             >
               {breadcrumbs.map((bc, idx) => (
                 <React.Fragment key={idx}>
                   {idx > 0 && (
                     <ChevronRight
-                      className="h-3.5 w-3.5 shrink-0 text-[#8D96A5]"
+                      className="h-3.5 w-3.5 shrink-0 text-mutedText"
                       aria-hidden="true"
                     />
                   )}
                   {bc.to ? (
-                    <Link to={bc.to} className="truncate hover:text-[#F5F5F5]">
+                    <Link to={bc.to} className="truncate hover:text-primaryText">
                       {bc.label}
                     </Link>
                   ) : (
-                    <span className="truncate font-medium text-[#F5F5F5]" aria-current="page">
+                    <span className="truncate font-medium text-primaryText" aria-current="page">
                       {bc.label}
                     </span>
                   )}
@@ -217,7 +219,10 @@ export function AppLayout({
               ))}
             </nav>
           </div>
-          {actions && <div className="flex items-center gap-2">{actions}</div>}
+          <div className="flex items-center gap-2">
+            {actions}
+            <ThemeToggle />
+          </div>
         </header>
 
         <main id="main-content" className="mx-auto w-full max-w-[1440px] flex-1 p-4 lg:p-6">

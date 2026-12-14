@@ -1,11 +1,30 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" href="/ts_logo.png" />
     <link rel="apple-touch-icon" href="/ts_logo.png" />
     <title>ThreeShots - Three Agents. One Perfectly Planned Event.</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('threeshots_theme');
+          var theme = stored === 'dark' ? 'dark' : 'light';
+          var root = document.documentElement;
+          if (theme === 'dark') {
+            root.classList.add('dark');
+            root.style.colorScheme = 'dark';
+          } else {
+            root.classList.remove('dark');
+            root.style.colorScheme = 'light';
+          }
+        } catch (e) {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.style.colorScheme = 'light';
+        }
+      })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,7 +32,7 @@
       rel="stylesheet"
     />
   </head>
-  <body class="bg-[#08090B] text-[#F5F5F5] antialiased selection:bg-[#8AA4FF]/30 selection:text-[#F5F5F5]">
+  <body class="bg-canvas text-primaryText antialiased selection:bg-accent/30 selection:text-primaryText">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

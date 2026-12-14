@@ -27,6 +27,7 @@ import { apiRequest, ApiError } from '../../services/api';
 import { getSocket } from '../../services/socket';
 import { AgentExecutionItem, AgentStatus, AgentType, EventItem } from '../../types';
 import { StatusBadge, getVerificationTone } from '../../components/ui/StatusBadge';
+import { getChartColors, useTheme } from '../../hooks/useTheme';
 import { formatDateTimeShort } from '../../utils/format';
 
 interface AgentNodeData {
@@ -46,33 +47,33 @@ function AgentFlowNode({ data }: { data: AgentNodeData }) {
 
   return (
     <div
-      className={`w-64 cursor-grab rounded-md border bg-[#13161B] p-3.5 text-left transition-colors active:cursor-grabbing ${
+      className={`w-64 cursor-grab rounded-md border bg-card p-3.5 text-left shadow-card transition-colors active:cursor-grabbing ${
         active
-          ? 'border-[#8AA4FF]'
+          ? 'border-accent'
           : data.status === 'failed'
-            ? 'border-[#EF7777]'
+            ? 'border-danger'
             : data.status === 'completed'
-              ? 'border-[#55C995]/50'
-              : 'border-[#252A32]'
+              ? 'border-success/50'
+              : 'border-border'
       }`}
     >
-      <Handle type="target" position={Position.Left} className="!bg-[#8AA4FF]" />
+      <Handle type="target" position={Position.Left} className="!bg-accent" />
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Icon className="h-4 w-4 text-[#8AA4FF]" />
-          <span className="text-xs font-semibold text-[#F5F5F5]">{data.title}</span>
+          <Icon className="h-4 w-4 text-accent" />
+          <span className="text-xs font-semibold text-primaryText">{data.title}</span>
         </div>
         <StatusBadge label={data.status} tone={getVerificationTone(data.status)} pulse={active} />
       </div>
-      <div className="mt-1 text-[11px] text-[#8D96A5]">{data.role}</div>
-      <div className="mt-2.5 line-clamp-2 min-h-[2rem] text-[11px] text-[#9299A4]">
+      <div className="mt-1 text-[11px] text-mutedText">{data.role}</div>
+      <div className="mt-2.5 line-clamp-2 min-h-[2rem] text-[11px] text-secondaryText">
         {data.summary}
       </div>
-      <div className="mt-2.5 flex items-center justify-between border-t border-[#252A32] pt-2 font-mono text-[10px] text-[#8D96A5]">
+      <div className="mt-2.5 flex items-center justify-between border-t border-border pt-2 font-mono text-[10px] text-mutedText">
         <span>Cycle {data.cycle || 0}</span>
         <span>{data.durationMs ? `${data.durationMs} ms` : '—'}</span>
       </div>
-      <Handle type="source" position={Position.Right} className="!bg-[#8AA4FF]" />
+      <Handle type="source" position={Position.Right} className="!bg-accent" />
     </div>
   );
 }
@@ -87,6 +88,8 @@ export function AgentControlCenterTab({
   autorun?: boolean;
 }) {
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
+  const flowColors = getChartColors(isDark);
   const [liveStatus, setLiveStatus] = useState<Record<AgentType, AgentStatus>>({
     mastermind: 'idle',
     workhorse: 'idle',
@@ -304,22 +307,22 @@ export function AgentControlCenterTab({
         source: 'mastermind',
         target: 'workhorse',
         animated: isPlanning,
-        style: { stroke: '#8AA4FF' },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#8AA4FF' },
+        style: { stroke: flowColors.accent },
+        markerEnd: { type: MarkerType.ArrowClosed, color: flowColors.accent },
         label: 'Task DAG',
-        labelStyle: { fill: '#9299A4', fontSize: 10 },
-        labelBgStyle: { fill: '#13161B' },
+        labelStyle: { fill: flowColors.axis, fontSize: 10 },
+        labelBgStyle: { fill: flowColors.tooltipBg },
       },
       {
         id: 'wh-da',
         source: 'workhorse',
         target: 'devils_advocate',
         animated: isPlanning,
-        style: { stroke: '#55C995' },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#55C995' },
+        style: { stroke: flowColors.success },
+        markerEnd: { type: MarkerType.ArrowClosed, color: flowColors.success },
         label: 'Schedule + Budget',
-        labelStyle: { fill: '#9299A4', fontSize: 10 },
-        labelBgStyle: { fill: '#13161B' },
+        labelStyle: { fill: flowColors.axis, fontSize: 10 },
+        labelBgStyle: { fill: flowColors.tooltipBg },
       },
     ];
 
@@ -330,21 +333,21 @@ export function AgentControlCenterTab({
         source: 'devils_advocate',
         target,
         animated: true,
-        style: { stroke: '#E6B85C', strokeDasharray: '5 4' },
-        markerEnd: { type: MarkerType.ArrowClosed, color: '#E6B85C' },
+        style: { stroke: flowColors.warning, strokeDasharray: '5 4' },
+        markerEnd: { type: MarkerType.ArrowClosed, color: flowColors.warning },
         label: 'Correction Loop',
-        labelStyle: { fill: '#E6B85C', fontSize: 10 },
-        labelBgStyle: { fill: '#13161B' },
+        labelStyle: { fill: flowColors.warning, fontSize: 10 },
+        labelBgStyle: { fill: flowColors.tooltipBg },
       });
     }
 
     return base;
-  }, [isPlanning, correctionRoute, executions]);
+  }, [isPlanning, correctionRoute, executions, flowColors]);
 
   return (
     <div className="space-y-4">
       {/* Control Header */}
-      <div className="flex flex-col justify-between gap-4 rounded-md border border-[#252A32] bg-[#13161B] p-4 lg:flex-row lg:items-start">
+      <div className="flex flex-col justify-between gap-4 rounded-md border border-border bg-card p-4 shadow-card lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2.5">
             <h2 className="text-sm font-semibold">Live Agent Control Center</h2>
@@ -354,7 +357,7 @@ export function AgentControlCenterTab({
               pulse={isPlanning}
             />
           </div>
-          <p className="mt-1 text-xs text-[#9299A4]">
+          <p className="mt-1 text-xs text-secondaryText">
             {event.verificationSummary ||
               'Run orchestration to plan, schedule, budget, and independently audit this event.'}
           </p>
@@ -366,7 +369,7 @@ export function AgentControlCenterTab({
               type="button"
               disabled={acceptManualReviewMutation.isPending || isPlanning}
               onClick={() => acceptManualReviewMutation.mutate()}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[#55C995]/40 bg-[#55C995]/15 px-3.5 py-2 text-xs font-semibold text-[#55C995] hover:bg-[#55C995]/25 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-success/40 bg-success/15 px-3.5 py-2 text-xs font-semibold text-success hover:bg-success/25 disabled:opacity-60"
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
               {acceptManualReviewMutation.isPending ? 'Accepting...' : 'Accept Manual Review'}
@@ -376,7 +379,7 @@ export function AgentControlCenterTab({
             type="button"
             disabled={isPlanning}
             onClick={() => triggerPlan()}
-            className="inline-flex shrink-0 items-center gap-2 rounded bg-[#8AA4FF] px-4 py-2 text-xs font-semibold text-[#08090B] hover:bg-[#9FB4FF] disabled:opacity-60"
+            className="inline-flex shrink-0 items-center gap-2 rounded bg-accent px-4 py-2 text-xs font-semibold text-accentFg hover:bg-accentHover disabled:opacity-60"
           >
             {isPlanning ? (
               <>
@@ -397,7 +400,7 @@ export function AgentControlCenterTab({
         <div
           role="alert"
           aria-live="assertive"
-          className="flex items-start gap-2 rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]"
+          className="flex items-start gap-2 rounded-md border border-danger/30 bg-danger/10 p-3 text-xs text-danger"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
@@ -408,7 +411,7 @@ export function AgentControlCenterTab({
       )}
 
       {correctionRoute && (
-        <div className="rounded-md border border-[#E6B85C]/30 bg-[#E6B85C]/10 p-3 text-xs text-[#E6B85C]">
+        <div className="rounded-md border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
           <span className="font-semibold">Feedback Loop Triggered:</span> Returned from{' '}
           {correctionRoute.from} to {correctionRoute.to} — {correctionRoute.reason}
         </div>
@@ -418,7 +421,7 @@ export function AgentControlCenterTab({
       <div
         role="region"
         aria-label="Multi-agent orchestration workflow diagram"
-        className="h-[340px] w-full overflow-hidden rounded-md border border-[#252A32] bg-[#08090B]"
+        className="h-[340px] w-full overflow-hidden rounded-md border border-border bg-canvas"
       >
         <p className="sr-only">
           Mastermind status: {getEffectiveStatus('mastermind')}. Workhorse status:{' '}
@@ -438,26 +441,26 @@ export function AgentControlCenterTab({
           fitView
           proOptions={{ hideAttribution: true }}
         >
-          <Background color="#191D23" gap={18} />
+          <Background color={isDark ? '#191D23' : '#DFDBD0'} gap={18} />
           <Controls position="bottom-left" />
         </ReactFlow>
       </div>
 
       {/* Expandable Execution Timeline & Logs */}
-      <div className="rounded-md border border-[#252A32] bg-[#13161B]">
-        <div className="flex items-center justify-between border-b border-[#252A32] px-4 py-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+      <div className="rounded-md border border-border bg-card shadow-card">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-secondaryText">
             Persisted Agent Execution Log ({executions.length})
           </h3>
-          <span className="font-mono text-[11px] text-[#8D96A5]">Max correction cycles: 3</span>
+          <span className="font-mono text-[11px] text-mutedText">Max correction cycles: 3</span>
         </div>
 
         {executions.length === 0 ? (
-          <div className="p-6 text-center text-xs text-[#8D96A5]">
+          <div className="p-6 text-center text-xs text-mutedText">
             No agent execution records yet. Click &ldquo;Start AI Planning&rdquo; to begin.
           </div>
         ) : (
-          <div className="divide-y divide-[#252A32]">
+          <div className="divide-y divide-border">
             {executions.map((ex) => {
               const isOpen = expandedId === ex._id;
               return (
@@ -466,59 +469,59 @@ export function AgentControlCenterTab({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setExpandedId(isOpen ? null : ex._id)}
-                    className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-[#191D23]/60"
+                    className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-surface/60"
                   >
                     <div className="flex flex-wrap items-center gap-2.5">
                       {isOpen ? (
-                        <ChevronDown className="h-3.5 w-3.5 text-[#9299A4]" />
+                        <ChevronDown className="h-3.5 w-3.5 text-secondaryText" />
                       ) : (
-                        <ChevronRight className="h-3.5 w-3.5 text-[#9299A4]" />
+                        <ChevronRight className="h-3.5 w-3.5 text-secondaryText" />
                       )}
-                      <span className="font-medium capitalize text-[#F5F5F5]">
+                      <span className="font-medium capitalize text-primaryText">
                         {ex.agentType.replace('_', ' ')}
                       </span>
                       <StatusBadge label={ex.status} tone={getVerificationTone(ex.status)} />
-                      <span className="rounded bg-[#191D23] px-1.5 py-0.5 font-mono text-[10px] text-[#9299A4]">
+                      <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-[10px] text-secondaryText">
                         Cycle {ex.cycleNumber} · Retry {ex.retryCount}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 font-mono text-[11px] text-[#8D96A5]">
+                    <div className="flex items-center gap-4 font-mono text-[11px] text-mutedText">
                       <span>{ex.durationMs}ms</span>
                       <span>{formatDateTimeShort(ex.createdAt)}</span>
                     </div>
                   </button>
 
                   {isOpen && (
-                    <div className="space-y-3 border-t border-[#252A32] bg-[#08090B] p-4">
+                    <div className="space-y-3 border-t border-border bg-canvas p-4">
                       {ex.errorMessage && (
-                        <div className="rounded border border-[#EF7777]/30 bg-[#EF7777]/10 p-2 text-[#EF7777]">
+                        <div className="rounded border border-danger/30 bg-danger/10 p-2 text-danger">
                           {ex.errorMessage}
                         </div>
                       )}
                       {ex.validationFindings ? (
                         <div>
-                          <div className="mb-1 text-[11px] font-medium text-[#E6B85C]">
+                          <div className="mb-1 text-[11px] font-medium text-warning">
                             Deterministic Validation Findings
                           </div>
-                          <pre className="max-h-40 overflow-auto rounded border border-[#252A32] bg-[#13161B] p-2.5 font-mono text-[11px] text-[#9299A4]">
+                          <pre className="max-h-40 overflow-auto rounded border border-border bg-card p-2.5 font-mono text-[11px] text-secondaryText">
                             {JSON.stringify(ex.validationFindings, null, 2)}
                           </pre>
                         </div>
                       ) : null}
                       <div className="grid gap-3 lg:grid-cols-2">
                         <div>
-                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">
+                          <div className="mb-1 text-[11px] font-medium text-secondaryText">
                             Input Context
                           </div>
-                          <pre className="max-h-48 overflow-auto rounded border border-[#252A32] bg-[#13161B] p-2.5 font-mono text-[11px] text-[#9299A4]">
+                          <pre className="max-h-48 overflow-auto rounded border border-border bg-card p-2.5 font-mono text-[11px] text-secondaryText">
                             {JSON.stringify(ex.input, null, 2)}
                           </pre>
                         </div>
                         <div>
-                          <div className="mb-1 text-[11px] font-medium text-[#9299A4]">
+                          <div className="mb-1 text-[11px] font-medium text-secondaryText">
                             Structured Output
                           </div>
-                          <pre className="max-h-48 overflow-auto rounded border border-[#252A32] bg-[#13161B] p-2.5 font-mono text-[11px] text-[#9299A4]">
+                          <pre className="max-h-48 overflow-auto rounded border border-border bg-card p-2.5 font-mono text-[11px] text-secondaryText">
                             {JSON.stringify(ex.output || {}, null, 2)}
                           </pre>
                         </div>

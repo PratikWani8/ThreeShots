@@ -6,6 +6,7 @@ import { AppLayout } from '../layouts/AppLayout';
 import { MetricCard } from '../components/ui/MetricCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
 import { apiRequest } from '../services/api';
+import { getChartColors, useTheme } from '../hooks/useTheme';
 import { ActivityLogItem } from '../types';
 import { formatDateShort, formatDateTimeShort } from '../utils/format';
 
@@ -37,6 +38,8 @@ interface AdminOverviewResponse {
 
 export function AdminDashboardPage() {
   const queryClient = useQueryClient();
+  const { isDark } = useTheme();
+  const chart = getChartColors(isDark);
 
   const adminQuery = useQuery({
     queryKey: ['admin', 'overview'],
@@ -61,9 +64,9 @@ export function AdminDashboardPage() {
       breadcrumbs={[{ label: 'Operations', to: '/dashboard' }, { label: 'Admin Console' }]}
     >
       <div className="space-y-6">
-        <div className="border-b border-[#252A32] pb-4">
+        <div className="border-b border-border pb-4">
           <h1 className="text-xl font-semibold tracking-tight">Platform Administration</h1>
-          <p className="mt-1 text-xs text-[#9299A4]">
+          <p className="mt-1 text-xs text-secondaryText">
             System-wide user accounts, event counts, and multi-agent execution telemetry.
           </p>
         </div>
@@ -71,7 +74,7 @@ export function AdminDashboardPage() {
         {roleMutation.isError && (
           <div
             role="alert"
-            className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]"
+            className="rounded-md border border-danger/30 bg-danger/10 p-3 text-xs text-danger"
           >
             Failed to update user role.
           </div>
@@ -81,14 +84,14 @@ export function AdminDashboardPage() {
           <div
             role="status"
             aria-live="polite"
-            className="h-40 animate-pulse rounded-md border border-[#252A32] bg-[#13161B]"
+            className="h-40 animate-pulse rounded-md border border-border bg-card shadow-card"
           >
             <span className="sr-only">Loading administrative analytics...</span>
           </div>
         ) : adminQuery.isError ? (
           <div
             role="alert"
-            className="rounded-md border border-[#EF7777]/30 bg-[#EF7777]/10 p-4 text-xs text-[#EF7777]"
+            className="rounded-md border border-danger/30 bg-danger/10 p-4 text-xs text-danger"
           >
             Failed to load administrative analytics.
           </div>
@@ -128,12 +131,12 @@ export function AdminDashboardPage() {
 
               <div className="grid gap-4 lg:grid-cols-2">
                 {/* Agent Execution Analytics Chart */}
-                <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
-                  <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+                <div className="rounded-md border border-border bg-card p-4 shadow-card">
+                  <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-secondaryText">
                     Agent Execution Breakdown
                   </h2>
                   {data.agentBreakdown.length === 0 ? (
-                    <p className="py-12 text-center text-xs text-[#8D96A5]">
+                    <p className="py-12 text-center text-xs text-mutedText">
                       No agent executions yet.
                     </p>
                   ) : (
@@ -158,27 +161,27 @@ export function AdminDashboardPage() {
                             avgMs: Math.round(b.avgDurationMs || 0),
                           }))}
                         >
-                          <CartesianGrid strokeDasharray="3 3" stroke="#252A32" />
-                          <XAxis dataKey="agent" stroke="#9299A4" fontSize={11} />
-                          <YAxis stroke="#9299A4" fontSize={11} />
+                          <CartesianGrid strokeDasharray="3 3" stroke={chart.grid} />
+                          <XAxis dataKey="agent" stroke={chart.axis} fontSize={11} />
+                          <YAxis stroke={chart.axis} fontSize={11} />
                           <Tooltip
                             contentStyle={{
-                              backgroundColor: '#13161B',
-                              borderColor: '#252A32',
+                              backgroundColor: chart.tooltipBg,
+                              borderColor: chart.tooltipBorder,
                               fontSize: '12px',
-                              color: '#F5F5F5',
+                              color: chart.tooltipText,
                             }}
                           />
                           <Bar
                             dataKey="runs"
                             name="Total Runs"
-                            fill="#8AA4FF"
+                            fill={chart.accent}
                             radius={[3, 3, 0, 0]}
                           />
                           <Bar
                             dataKey="failed"
                             name="Failed"
-                            fill="#EF7777"
+                            fill={chart.danger}
                             radius={[3, 3, 0, 0]}
                           />
                         </BarChart>
@@ -188,21 +191,21 @@ export function AdminDashboardPage() {
                 </div>
 
                 {/* Recent Platform Activity */}
-                <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
+                <div className="rounded-md border border-border bg-card p-4 shadow-card">
                   <div className="mb-3 flex items-center justify-between">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-secondaryText">
                       Recent Platform Activity
                     </h2>
-                    <Activity className="h-3.5 w-3.5 text-[#8D96A5]" />
+                    <Activity className="h-3.5 w-3.5 text-mutedText" />
                   </div>
                   <div className="max-h-64 space-y-2.5 overflow-y-auto pr-1">
                     {data.recentActivity.map((act) => (
-                      <div key={act._id} className="border-l-2 border-[#252A32] pl-3 text-xs">
-                        <div className="font-medium text-[#F5F5F5]">
+                      <div key={act._id} className="border-l-2 border-border pl-3 text-xs">
+                        <div className="font-medium text-primaryText">
                           {act.action}{' '}
-                          <span className="font-normal text-[#9299A4]">— {act.details}</span>
+                          <span className="font-normal text-secondaryText">— {act.details}</span>
                         </div>
-                        <div className="mt-0.5 text-[11px] text-[#8D96A5]">
+                        <div className="mt-0.5 text-[11px] text-mutedText">
                           {act.actor} · {formatDateTimeShort(act.timestamp)}
                         </div>
                       </div>
@@ -212,13 +215,13 @@ export function AdminDashboardPage() {
               </div>
 
               {/* User Management Table */}
-              <div className="rounded-md border border-[#252A32] bg-[#13161B]">
-                <div className="border-b border-[#252A32] px-4 py-3">
+              <div className="rounded-md border border-border bg-card shadow-card">
+                <div className="border-b border-border px-4 py-3">
                   <h2 className="text-sm font-medium">Registered Users</h2>
                 </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
-                    <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase tracking-wider text-[#8D96A5]">
+                    <thead className="border-b border-border bg-sidebar text-[11px] uppercase tracking-wider text-mutedText">
                       <tr>
                         <th scope="col" className="px-4 py-2.5">
                           Name
@@ -237,18 +240,18 @@ export function AdminDashboardPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#252A32]">
+                    <tbody className="divide-y divide-border">
                       {data.users.map((u) => (
                         <tr key={u.id}>
-                          <td className="px-4 py-3 font-medium text-[#F5F5F5]">{u.name}</td>
-                          <td className="px-4 py-3 text-[#9299A4]">{u.email}</td>
+                          <td className="px-4 py-3 font-medium text-primaryText">{u.name}</td>
+                          <td className="px-4 py-3 text-secondaryText">{u.email}</td>
                           <td className="px-4 py-3">
                             <StatusBadge
                               label={u.isDemo ? 'Demo' : 'Standard'}
                               tone={u.isDemo ? 'warning' : 'neutral'}
                             />
                           </td>
-                          <td className="px-4 py-3 text-[#9299A4]">
+                          <td className="px-4 py-3 text-secondaryText">
                             {formatDateShort(u.createdAt)}
                           </td>
                           <td className="px-4 py-3">
@@ -262,7 +265,7 @@ export function AdminDashboardPage() {
                                   role: e.target.value as 'admin' | 'organizer',
                                 })
                               }
-                              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-1 text-xs text-[#F5F5F5]"
+                              className="rounded border border-border bg-inputBg px-2 py-1 text-xs text-primaryText"
                             >
                               <option value="organizer">organizer</option>
                               <option value="admin">admin</option>

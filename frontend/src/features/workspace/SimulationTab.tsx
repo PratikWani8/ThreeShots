@@ -68,7 +68,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
   return (
     <div className="space-y-5">
       {errorMsg && (
-        <div className="flex items-center gap-2 rounded border border-[#EF7777]/30 bg-[#EF7777]/10 p-3 text-xs text-[#EF7777]">
+        <div className="flex items-center gap-2 rounded border border-danger/30 bg-danger/10 p-3 text-xs text-danger">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
@@ -80,15 +80,15 @@ export function SimulationTab({ event }: { event: EventItem }) {
           e.preventDefault();
           runSimMutation.mutate();
         }}
-        className="space-y-4 rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs"
+        className="space-y-4 rounded-md border border-border bg-card p-5 text-xs shadow-card"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252A32] pb-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold">
-              <GitBranch className="h-4 w-4 text-[#8AA4FF]" />
+              <GitBranch className="h-4 w-4 text-accent" />
               What-If Simulation Lab
             </div>
-            <p className="mt-0.5 text-[#9299A4]">
+            <p className="mt-0.5 text-secondaryText">
               Test constraint changes in isolation. Your live event remains untouched unless you
               click Approve &amp; Apply.
             </p>
@@ -101,7 +101,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
                 setGuestCount(Math.round(event.guestCount * 1.5));
                 setBudget(event.budget);
               }}
-              className="rounded border border-[#252A32] bg-[#191D23] px-2.5 py-1 text-[11px] text-[#9299A4] hover:text-[#F5F5F5]"
+              className="rounded border border-border bg-surface px-2.5 py-1 text-[11px] text-secondaryText hover:text-primaryText"
             >
               Preset: +50% Guests
             </button>
@@ -112,7 +112,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
                 setGuestCount(event.guestCount);
                 setBudget(Math.round(event.budget * 0.8));
               }}
-              className="rounded border border-[#252A32] bg-[#191D23] px-2.5 py-1 text-[11px] text-[#9299A4] hover:text-[#F5F5F5]"
+              className="rounded border border-border bg-surface px-2.5 py-1 text-[11px] text-secondaryText hover:text-primaryText"
             >
               Preset: -20% Budget
             </button>
@@ -121,7 +121,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
 
         <div className="grid gap-3 sm:grid-cols-3">
           <div>
-            <label htmlFor="sim-name" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-name" className="mb-1 block text-secondaryText">
               Scenario Name
             </label>
             <input
@@ -129,11 +129,11 @@ export function SimulationTab({ event }: { event: EventItem }) {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2"
             />
           </div>
           <div>
-            <label htmlFor="sim-guests" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-guests" className="mb-1 block text-secondaryText">
               Simulated Guests (Orig: {event.guestCount})
             </label>
             <input
@@ -143,11 +143,11 @@ export function SimulationTab({ event }: { event: EventItem }) {
               min={1}
               value={guestCount}
               onChange={(e) => setGuestCount(Number(e.target.value))}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 font-mono"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2 font-mono"
             />
           </div>
           <div>
-            <label htmlFor="sim-budget" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-budget" className="mb-1 block text-secondaryText">
               Simulated Budget ({event.currency}, Orig:{' '}
               {formatCurrency(event.budget, event.currency)})
             </label>
@@ -158,14 +158,14 @@ export function SimulationTab({ event }: { event: EventItem }) {
               min={0}
               value={budget}
               onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2 font-mono"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2 font-mono"
             />
           </div>
         </div>
 
         <div className="grid gap-3 sm:grid-cols-4">
           <div>
-            <label htmlFor="sim-date" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-date" className="mb-1 block text-secondaryText">
               Date
             </label>
             <input
@@ -173,11 +173,11 @@ export function SimulationTab({ event }: { event: EventItem }) {
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              className="w-full rounded border border-border bg-inputBg px-2 py-2"
             />
           </div>
           <div>
-            <label htmlFor="sim-duration" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-duration" className="mb-1 block text-secondaryText">
               Duration (hrs)
             </label>
             <input
@@ -186,18 +186,18 @@ export function SimulationTab({ event }: { event: EventItem }) {
               step="0.5"
               value={durationHours}
               onChange={(e) => setDurationHours(Number(e.target.value))}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2"
             />
           </div>
           <div className="sm:col-span-2">
-            <label htmlFor="sim-location" className="mb-1 block text-[#9299A4]">
+            <label htmlFor="sim-location" className="mb-1 block text-secondaryText">
               Location / Venue Alternative
             </label>
             <input
               id="sim-location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="w-full rounded border border-border bg-inputBg px-3 py-2"
             />
           </div>
         </div>
@@ -207,18 +207,18 @@ export function SimulationTab({ event }: { event: EventItem }) {
             placeholder="Simulated catering constraints"
             value={cateringNotes}
             onChange={(e) => setCateringNotes(e.target.value)}
-            className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="rounded border border-border bg-inputBg px-3 py-2"
           />
           <input
             placeholder="Simulated equipment / resource availability"
             value={resourceNotes}
             onChange={(e) => setResourceNotes(e.target.value)}
-            className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="rounded border border-border bg-inputBg px-3 py-2"
           />
         </div>
 
         <div className="flex items-center justify-between">
-          <label className="flex items-center gap-2 text-[#9299A4]">
+          <label className="flex items-center gap-2 text-secondaryText">
             <input
               type="checkbox"
               checked={isOutdoor}
@@ -229,7 +229,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
           <button
             type="submit"
             disabled={runSimMutation.isPending}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-4 py-2 font-semibold text-[#08090B] disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-4 py-2 font-semibold text-accentFg hover:bg-accentHover disabled:opacity-60"
           >
             <Play className="h-3.5 w-3.5" />
             {runSimMutation.isPending ? 'Running Agent Simulation...' : 'Run Isolated Simulation'}
@@ -239,23 +239,23 @@ export function SimulationTab({ event }: { event: EventItem }) {
 
       {/* Scenario Comparison List */}
       <div className="space-y-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#9299A4]">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-secondaryText">
           Saved Scenarios ({simulations.length})
         </h3>
         {simulations.length === 0 ? (
-          <div className="rounded-md border border-[#252A32] bg-[#13161B] p-6 text-center text-xs text-[#8D96A5]">
+          <div className="rounded-md border border-border bg-card p-6 text-center text-xs text-mutedText shadow-card">
             No simulations run yet. Adjust constraints above and click Run Isolated Simulation.
           </div>
         ) : (
           simulations.map((sim) => (
             <div
               key={sim._id}
-              className="rounded-md border border-[#252A32] bg-[#13161B] p-4 text-xs"
+              className="rounded-md border border-border bg-card p-4 text-xs shadow-card"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-semibold text-[#F5F5F5]">{sim.name}</span>
+                    <span className="text-sm font-semibold text-primaryText">{sim.name}</span>
                     <StatusBadge
                       label={sim.status}
                       tone={sim.status === 'approved' ? 'success' : getVerificationTone(sim.status)}
@@ -267,7 +267,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
                       />
                     )}
                   </div>
-                  <div className="mt-1 text-[11px] text-[#8D96A5]">
+                  <div className="mt-1 text-[11px] text-mutedText">
                     Created {formatDateTimeShort(sim.createdAt)}
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export function SimulationTab({ event }: { event: EventItem }) {
                     type="button"
                     disabled={applyMutation.isPending}
                     onClick={() => applyMutation.mutate(sim._id)}
-                    className="inline-flex items-center gap-1.5 rounded bg-[#55C995] px-3 py-1.5 font-semibold text-[#08090B] hover:opacity-90"
+                    className="inline-flex items-center gap-1.5 rounded bg-success px-3 py-1.5 font-semibold text-successFg hover:opacity-90"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5" />
                     Approve &amp; Apply to Event
@@ -287,9 +287,9 @@ export function SimulationTab({ event }: { event: EventItem }) {
 
               {sim.comparison && (
                 <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                  <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                    <div className="text-[#8D96A5]">Guest Change</div>
-                    <div className="mt-1 font-mono text-[#F5F5F5]">
+                  <div className="rounded border border-border bg-surface p-2.5">
+                    <div className="text-mutedText">Guest Change</div>
+                    <div className="mt-1 font-mono text-primaryText">
                       {sim.originalConstraints.guestCount} → {sim.modifiedConstraints.guestCount} (
                       {sim.comparison.guestDelta >= 0
                         ? `+${sim.comparison.guestDelta}`
@@ -297,23 +297,23 @@ export function SimulationTab({ event }: { event: EventItem }) {
                       )
                     </div>
                   </div>
-                  <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                    <div className="text-[#8D96A5]">Budget Change</div>
-                    <div className="mt-1 font-mono text-[#F5F5F5]">
+                  <div className="rounded border border-border bg-surface p-2.5">
+                    <div className="text-mutedText">Budget Change</div>
+                    <div className="mt-1 font-mono text-primaryText">
                       {formatCurrency(sim.originalConstraints.budget, event.currency)} →{' '}
                       {formatCurrency(sim.modifiedConstraints.budget, event.currency)}
                     </div>
                   </div>
-                  <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                    <div className="text-[#8D96A5]">Per-Guest Budget</div>
-                    <div className="mt-1 font-mono text-[#F5F5F5]">
+                  <div className="rounded border border-border bg-surface p-2.5">
+                    <div className="text-mutedText">Per-Guest Budget</div>
+                    <div className="mt-1 font-mono text-primaryText">
                       {formatCurrency(sim.comparison.perGuestBudgetOriginal, event.currency)} →{' '}
                       {formatCurrency(sim.comparison.perGuestBudgetSimulated, event.currency)}
                     </div>
                   </div>
-                  <div className="rounded border border-[#252A32] bg-[#191D23] p-2.5">
-                    <div className="text-[#8D96A5]">Audit Verdict</div>
-                    <div className="mt-1 text-[#9299A4]">
+                  <div className="rounded border border-border bg-surface p-2.5">
+                    <div className="text-mutedText">Audit Verdict</div>
+                    <div className="mt-1 text-secondaryText">
                       {sim.generatedPlan?.verificationStatus?.replace(/_/g, ' ') || '—'}
                     </div>
                   </div>
@@ -321,11 +321,11 @@ export function SimulationTab({ event }: { event: EventItem }) {
               )}
 
               {sim.comparison?.summary && (
-                <p className="mt-3 text-[#9299A4]">{sim.comparison.summary}</p>
+                <p className="mt-3 text-secondaryText">{sim.comparison.summary}</p>
               )}
 
               {sim.comparison && sim.comparison.warnings.length > 0 && (
-                <ul className="mt-2 list-disc space-y-0.5 pl-5 text-[#E6B85C]">
+                <ul className="mt-2 list-disc space-y-0.5 pl-5 text-warning">
                   {sim.comparison.warnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
