@@ -151,41 +151,6 @@ export function LoginPage() {
             </button>
           </form>
 
-          {/* Mandatory Quick Login Section */}
-          <div className="mt-6 border-t border-border pt-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-primaryText">Quick Login</span>
-              <span className="rounded bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
-                Demonstration Accounts
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] text-mutedText">
-              Authenticates through the live JWT login endpoint using seeded demo accounts.
-            </p>
-
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                disabled={quickLoading !== null}
-                onClick={() => handleQuickLogin('organizer')}
-                className="flex items-center justify-center gap-2 rounded border border-border bg-surface px-3 py-2 text-xs font-medium text-primaryText hover:border-accent/50 disabled:opacity-60"
-              >
-                <CalendarCheck2 className="h-3.5 w-3.5 text-success" />
-                {quickLoading === 'organizer' ? 'Signing in...' : 'Demo Event Organizer'}
-              </button>
-
-              <button
-                type="button"
-                disabled={quickLoading !== null}
-                onClick={() => handleQuickLogin('admin')}
-                className="flex items-center justify-center gap-2 rounded border border-border bg-surface px-3 py-2 text-xs font-medium text-primaryText hover:border-accent/50 disabled:opacity-60"
-              >
-                <ShieldCheck className="h-3.5 w-3.5 text-accentText" />
-                {quickLoading === 'admin' ? 'Signing in...' : 'Demo Admin'}
-              </button>
-            </div>
-          </div>
-
           <div className="mt-5 text-center text-xs text-secondaryText">
             Need a personal workspace?{' '}
             <Link to="/register" className="text-accentText hover:underline">
