@@ -1,4 +1,5 @@
 import { IEvent } from '../models/Event.js';
+import { env } from '../config/env.js';
 import { callStructuredAgent, LLMTransport } from './groqClient.js';
 import { MastermindOutput, mastermindOutputSchema } from '../validators/schemas.js';
 
@@ -75,5 +76,6 @@ ${
     userPrompt,
     schema: mastermindOutputSchema,
     transport,
+    apiKey: env.GROQ_PLANNING_API_KEY || env.GROQ_API_KEY,
   });
 }
