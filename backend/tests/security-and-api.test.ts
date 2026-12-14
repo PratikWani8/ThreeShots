@@ -10,6 +10,7 @@ import { connectDB, disconnectDB } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { initSocketServer } from '../src/sockets/socketServer.js';
 import { getWeatherForecast } from '../src/services/weatherService.js';
+import { Event } from '../src/models/Event.js';
 
 let mongoServer: MongoMemoryServer;
 const app = createApp();
@@ -359,6 +360,20 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
           .set('Authorization', `Bearer ${token}`)
       ).status
     ).toBe(200);
+
+    // Manual review acceptance is rejected when not in requires_manual_review, then succeeds once flagged
+    const rejectAccept = await request(app)
+      .post(`/api/events/${eventId}/verification/accept`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(rejectAccept.status).toBe(400);
+
+    await Event.updateOne({ _id: eventId }, { verificationStatus: 'requires_manual_review' });
+    const manualAccept = await request(app)
+      .post(`/api/events/${eventId}/verification/accept`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(manualAccept.status).toBe(200);
+    expect(manualAccept.body.event.verificationStatus).toBe('verified');
+    expect(manualAccept.body.event.verificationSummary).toContain('Manually reviewed');
     expect(
       (
         await request(app)
