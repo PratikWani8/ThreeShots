@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Cpu, ShieldCheck, CalendarCheck2, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, ShieldCheck, CalendarCheck2, AlertCircle } from 'lucide-react';
+import { BrandLogo } from '../components/ui/BrandLogo';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/api';
 
@@ -50,11 +51,8 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen flex-col justify-center bg-[#08090B] px-4 py-12 text-[#F5F5F5]">
       <div className="mx-auto w-full max-w-md">
-        <Link to="/" className="mb-8 inline-flex items-center gap-2 text-sm font-semibold">
-          <div className="flex h-7 w-7 items-center justify-center rounded border border-[#252A32] bg-[#13161B] text-[#8AA4FF]">
-            <Cpu className="h-4 w-4" />
-          </div>
-          ThreeShots
+        <Link to="/" className="mb-8 inline-flex items-center">
+          <BrandLogo />
         </Link>
 
         <div className="rounded-md border border-[#252A32] bg-[#13161B] p-6">
