@@ -11,6 +11,7 @@ import {
   Plus,
   RotateCcw,
   Save,
+  Sparkles,
   Trash2,
 } from 'lucide-react';
 import { apiRequest } from '../../services/api';
@@ -197,6 +198,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
   const [drag2D, setDrag2D] = useState<Drag2DState | null>(null);
   const [isDropActive, setIsDropActive] = useState(false);
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [aiSummary, setAiSummary] = useState<{ rationale: string; changes: string[] } | null>(null);
 
   const snapStep = snapEnabled ? 0.5 : 0.1;
 
@@ -208,7 +210,32 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
     setElements(event.venueLayout?.elements || []);
     setSelectedId(event.venueLayout?.elements?.[0]?.id || null);
     setHasUnsavedChanges(false);
+    setAiSummary(null);
   }, [event._id, event.venueLayout]);
+
+  const optimizeLayoutMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{
+        proposedLayout: {
+          widthMeters: number;
+          depthMeters: number;
+          elements: VenueLayoutElement[];
+        };
+        rationale: string;
+        changes: string[];
+      }>(`/api/events/${event._id}/layout/optimize`, {
+        method: 'POST',
+        body: JSON.stringify({ widthMeters, depthMeters, elements }),
+      }),
+    onSuccess: (data) => {
+      setWidthMeters(data.proposedLayout.widthMeters);
+      setDepthMeters(data.proposedLayout.depthMeters);
+      setElements(data.proposedLayout.elements);
+      setSelectedId(data.proposedLayout.elements[0]?.id || null);
+      setHasUnsavedChanges(true);
+      setAiSummary({ rationale: data.rationale, changes: data.changes });
+    },
+  });
 
   const saveLayoutMutation = useMutation({
     mutationFn: () =>
@@ -305,6 +332,7 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
     setElements(event.venueLayout?.elements || []);
     setSelectedId(event.venueLayout?.elements?.[0]?.id || null);
     setHasUnsavedChanges(false);
+    setAiSummary(null);
   };
 
   const handleSvgPointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
@@ -441,6 +469,16 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
 
           <button
             type="button"
+            disabled={optimizeLayoutMutation.isPending || saveLayoutMutation.isPending}
+            onClick={() => optimizeLayoutMutation.mutate()}
+            className="inline-flex items-center gap-1.5 rounded border border-[#8AA4FF]/40 bg-[#8AA4FF]/10 px-3 py-1.5 text-xs font-medium text-[#8AA4FF] hover:bg-[#8AA4FF]/20 disabled:opacity-60"
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            {optimizeLayoutMutation.isPending ? 'Optimizing...' : 'Optimize with AI'}
+          </button>
+
+          <button
+            type="button"
             disabled={saveLayoutMutation.isPending}
             onClick={() => saveLayoutMutation.mutate()}
             className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B] disabled:opacity-60"
@@ -451,12 +489,47 @@ export function DigitalTwinTab({ event }: { event: EventItem }) {
         </div>
       </div>
 
+      {optimizeLayoutMutation.isError && (
+        <div
+          role="alert"
+          className="rounded border border-[#EF7777]/30 bg-[#EF7777]/10 px-3 py-2 text-xs text-[#EF7777]"
+        >
+          {(optimizeLayoutMutation.error as Error).message || 'AI layout optimization failed.'}
+        </div>
+      )}
+
       {saveLayoutMutation.isError && (
         <div
           role="alert"
           className="rounded border border-[#EF7777]/30 bg-[#EF7777]/10 px-3 py-2 text-xs text-[#EF7777]"
         >
           {(saveLayoutMutation.error as Error).message || 'Failed to save venue layout.'}
+        </div>
+      )}
+
+      {aiSummary && (
+        <div className="rounded border border-[#8AA4FF]/30 bg-[#8AA4FF]/10 p-3 text-xs text-[#F5F5F5]">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 font-semibold text-[#8AA4FF]">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              AI Layout Optimization Applied (Review &amp; Save to persist)
+            </div>
+            <button
+              type="button"
+              onClick={() => setAiSummary(null)}
+              className="text-[11px] text-[#9299A4] hover:text-[#F5F5F5]"
+            >
+              Dismiss
+            </button>
+          </div>
+          <p className="mt-1 text-[#9299A4]">{aiSummary.rationale}</p>
+          {aiSummary.changes.length > 0 && (
+            <ul className="mt-1.5 list-disc pl-5 text-[#9299A4]">
+              {aiSummary.changes.map((c, idx) => (
+                <li key={idx}>{c}</li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 
