@@ -1,3 +1,4 @@
+import { env } from '../config/env.js';
 import { callStructuredAgent, LLMTransport } from './groqClient.js';
 import {
   DevilsAdvocateOutput,
@@ -112,5 +113,6 @@ ${JSON.stringify({ schedule: compactSchedule, budgetAllocations: payload.workhor
     userPrompt,
     schema: devilsAdvocateOutputSchema,
     transport,
+    apiKey: env.GROQ_PLANNING_API_KEY || env.GROQ_API_KEY,
   });
 }
