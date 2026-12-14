@@ -1,6 +1,8 @@
 import React from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -109,6 +111,62 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
   });
 
+  it('loads rigged humanoid-robot.glb with Head bone and independent skeletal rotation', async () => {
+    const fsSpec = 'node:fs';
+    const fs = (await import(/* @vite-ignore */ fsSpec)) as {
+      readFileSync: (file: string) => Uint8Array;
+    };
+    const fileBuf = fs.readFileSync('public/models/humanoid-robot.glb');
+    const arrayBuffer = new Uint8Array(fileBuf).buffer;
+
+    const loader = new GLTFLoader();
+    const gltf = await new Promise<{ scene: THREE.Group }>((resolve, reject) => {
+      loader.parse(arrayBuffer, '', resolve, reject);
+    });
+
+    const skinnedMeshes: THREE.SkinnedMesh[] = [];
+    gltf.scene.traverse((obj) => {
+      if ((obj as THREE.SkinnedMesh).isSkinnedMesh) {
+        skinnedMeshes.push(obj as THREE.SkinnedMesh);
+      }
+    });
+
+    expect(skinnedMeshes.length).toBeGreaterThanOrEqual(5);
+    const skeleton = skinnedMeshes[0].skeleton;
+    expect(skeleton.bones.map((b) => b.name)).toEqual([
+      'Hips',
+      'Spine',
+      'Chest',
+      'LeftShoulder',
+      'RightShoulder',
+      'Neck',
+      'Head',
+    ]);
+
+    const headBone = skeleton.getBoneByName('Head')!;
+    const neckBone = skeleton.getBoneByName('Neck')!;
+    const chestBone = skeleton.getBoneByName('Chest')!;
+    expect(headBone.parent).toBe(neckBone);
+
+    const chestBefore = new THREE.Quaternion();
+    const headBefore = new THREE.Quaternion();
+    gltf.scene.updateMatrixWorld(true);
+    chestBone.getWorldQuaternion(chestBefore);
+    headBone.getWorldQuaternion(headBefore);
+
+    headBone.rotation.y = THREE.MathUtils.degToRad(24);
+    headBone.rotation.x = THREE.MathUtils.degToRad(-12);
+    gltf.scene.updateMatrixWorld(true);
+
+    const chestAfter = new THREE.Quaternion();
+    const headAfter = new THREE.Quaternion();
+    chestBone.getWorldQuaternion(chestAfter);
+    headBone.getWorldQuaternion(headAfter);
+
+    expect(headAfter.equals(headBefore)).toBe(false);
+    expect(chestAfter.equals(chestBefore)).toBe(true);
+  });
+
   it('sanitizes CSV formula injection and PDF control characters', () => {
     expect(sanitizeCsvCell('=CMD("calc")')).toBe('"\'=CMD(""calc"")"');
     expect(sanitizeCsvCell('+123')).toBe("'+123");
@@ -116,10 +174,52 @@ describe('Frontend Workflows, Validation, Sanitization & Accessibility', () => {
     expect(sanitizePdfText('Hello\x00World\x07!')).toBe('HelloWorld!');
   });
 
-  it('renders LandingPage with accessible landmarks and zero axe-core violations', async () => {
+  it('renders LandingPage with accessible landmarks, interactive pills, mobile menu, video fallback, and zero axe-core violations', async () => {
+    const user = userEvent.setup();
     const { container } = renderWithProviders(<LandingPage />);
-    expect(screen.getByText('Your event deserves more than a checklist.')).toBeInTheDocument();
+
+    expect(
+      screen.getByRole('heading', { name: /Orchestrate events with verified precision\./i })
+    ).toBeInTheDocument();
     expect(screen.getByText('Skip to main content')).toBeInTheDocument();
+
+    // Test interactive category pills (multi-select + acknowledgment + CTA)
+    const weddingsBtn = screen.getByRole('button', { name: /^Weddings$/i });
+    const concertsBtn = screen.getByRole('button', { name: /^Concerts$/i });
+    await user.click(weddingsBtn);
+    await user.click(concertsBtn);
+    expect(weddingsBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(concertsBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText(/Selected focus: Weddings, Concerts/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Plan Selected Events/i })).toHaveAttribute(
+      'href',
+      '/login'
+    );
+
+    // Test hero background video error fallback
+    const heroVideo = screen.getByTestId('hero-bg-video');
+    fireEvent.error(heroVideo);
+    expect(screen.getByTestId('hero-video-fallback')).toBeInTheDocument();
+
+    // Test mobile navigation drawer open & close on link click
+    await user.click(screen.getByRole('button', { name: /Open navigation menu/i }));
+    expect(screen.getByRole('dialog', { name: /Mobile navigation/i })).toBeInTheDocument();
+    const mobileLinks = screen.getAllByRole('link', { name: /^Agents$/i });
+    await user.click(mobileLinks[mobileLinks.length - 1]);
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: /Mobile navigation/i })).not.toBeInTheDocument()
+    );
+
+    // Confirm 3D robot does not mount or reserve space on mobile (< 768px)
+    const prevWidth = window.innerWidth;
+    try {
+      window.innerWidth = 375;
+      fireEvent(window, new Event('resize'));
+      expect(screen.queryByTestId('interactive-robot-container')).not.toBeInTheDocument();
+    } finally {
+      window.innerWidth = prevWidth;
+      fireEvent(window, new Event('resize'));
+    }
 
     const results = await axe.run(container);
     expect(results.violations).toEqual([]);
