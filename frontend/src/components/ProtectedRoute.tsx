@@ -14,7 +14,7 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#08090B] text-xs text-[#9299A4]">
+      <div className="flex min-h-screen items-center justify-center bg-canvas text-xs text-secondaryText">
         Verifying session...
       </div>
     );
