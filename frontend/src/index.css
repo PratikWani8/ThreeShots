@@ -91,20 +91,30 @@
   color: #9299A4;
 }
 
-/* React Flow dark theme overrides */
-.react-flow__controls {
-  background: #13161B;
+/* React Flow dark theme overrides (n8n-inspired, higher specificity than @xyflow/react chunk CSS) */
+.react-flow .react-flow__controls {
+  background-color: #13161B;
   border: 1px solid #252A32;
   border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
 }
-.react-flow__controls-button {
-  background: #13161B;
+.react-flow .react-flow__controls-button {
+  background-color: #13161B;
   border-bottom: 1px solid #252A32;
-  fill: #9299A4;
+  color: #F5F5F5;
+  fill: currentColor;
 }
-.react-flow__controls-button:hover {
-  background: #191D23;
-  fill: #F5F5F5;
+.react-flow .react-flow__controls-button:hover {
+  background-color: #191D23;
+  color: #8AA4FF;
+  fill: currentColor;
+}
+.react-flow .react-flow__controls-button svg {
+  fill: currentColor;
+}
+.react-flow .react-flow__controls-button:last-child {
+  border-bottom: none;
 }
 .react-flow__attribution {
   display: none;
