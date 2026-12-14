@@ -3,26 +3,26 @@ import React from 'react';
 type Tone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
 
 const toneStyles: Record<Tone, { dot: string; text: string; bg: string }> = {
-  neutral: { dot: 'bg-[#9299A4]', text: 'text-[#9299A4]', bg: 'bg-[#191D23] border-[#252A32]' },
+  neutral: { dot: 'bg-secondaryText', text: 'text-secondaryText', bg: 'bg-surface border-border' },
   accent: {
-    dot: 'bg-[#8AA4FF]',
-    text: 'text-[#8AA4FF]',
-    bg: 'bg-[#8AA4FF]/10 border-[#8AA4FF]/25',
+    dot: 'bg-accent',
+    text: 'text-accentText',
+    bg: 'bg-accent/10 border-accent/25',
   },
   success: {
-    dot: 'bg-[#55C995]',
-    text: 'text-[#55C995]',
-    bg: 'bg-[#55C995]/10 border-[#55C995]/25',
+    dot: 'bg-success',
+    text: 'text-success',
+    bg: 'bg-success/10 border-success/25',
   },
   warning: {
-    dot: 'bg-[#E6B85C]',
-    text: 'text-[#E6B85C]',
-    bg: 'bg-[#E6B85C]/10 border-[#E6B85C]/25',
+    dot: 'bg-warning',
+    text: 'text-warning',
+    bg: 'bg-warning/10 border-warning/25',
   },
   danger: {
-    dot: 'bg-[#EF7777]',
-    text: 'text-[#EF7777]',
-    bg: 'bg-[#EF7777]/10 border-[#EF7777]/25',
+    dot: 'bg-danger',
+    text: 'text-danger',
+    bg: 'bg-danger/10 border-danger/25',
   },
 };
 
