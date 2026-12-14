@@ -36,7 +36,8 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      style={{ backgroundColor: 'var(--ts-backdrop)' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby={labelledBy}
@@ -44,7 +45,7 @@ export function Modal({
       <div
         ref={containerRef}
         tabIndex={-1}
-        className={`w-full ${maxWidthClass} rounded-md border border-[#252A32] bg-[#13161B] p-5 text-xs focus:outline-none`}
+        className={`w-full ${maxWidthClass} rounded-md border border-border bg-card p-5 text-xs text-primaryText shadow-modal focus:outline-none`}
       >
         {children}
       </div>
