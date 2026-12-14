@@ -353,9 +353,19 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
   });
 
   it('renders AgentControlCenterTab, expands execution logs, and passes axe-core checks', async () => {
+    let acceptedManualReview = false;
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
+        if (url.includes('/verification/accept')) {
+          acceptedManualReview = true;
+          return new Response(
+            JSON.stringify({
+              event: { ...sampleEvent, verificationStatus: 'verified' },
+            }),
+            { status: 200 }
+          );
+        }
         if (url.includes('/agents')) {
           return new Response(
             JSON.stringify({
@@ -405,9 +415,15 @@ describe('Workspace Modules, Admin Console, Routing & Accessibility Audits', () 
       })
     );
 
-    const { container } = renderWithProviders(<AgentControlCenterTab event={sampleEvent} />);
+    const manualEvent = {
+      ...sampleEvent,
+      verificationStatus: 'requires_manual_review' as const,
+    };
+    const { container } = renderWithProviders(<AgentControlCenterTab event={manualEvent} />);
     expect(await screen.findByText('Live Agent Control Center')).toBeInTheDocument();
     const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Accept Manual Review/i }));
+    expect(acceptedManualReview).toBe(true);
     const expandBtn = await screen.findByRole('button', { name: /mastermind/i });
     await user.click(expandBtn);
     expect(await screen.findByText('Input Context')).toBeInTheDocument();
