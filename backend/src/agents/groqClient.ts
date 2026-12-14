@@ -6,6 +6,7 @@ export interface LLMCallParams {
   userPrompt: string;
   temperature?: number;
   timeoutMs?: number;
+  apiKey?: string;
 }
 
 export type LLMTransport = (params: LLMCallParams) => Promise<string>;
@@ -37,8 +38,10 @@ const defaultGroqTransport: LLMTransport = async ({
   userPrompt,
   temperature = 0.25,
   timeoutMs = 60000,
+  apiKey,
 }) => {
-  if (!env.GROQ_API_KEY || env.GROQ_API_KEY === 'your_groq_api_key_here') {
+  const resolvedApiKey = (apiKey ?? env.GROQ_API_KEY).trim();
+  if (!resolvedApiKey || resolvedApiKey === 'your_groq_api_key_here') {
     throw new Error(
       'AI service is not configured: GROQ_API_KEY is missing in backend environment.'
     );
@@ -75,7 +78,7 @@ const defaultGroqTransport: LLMTransport = async ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${env.GROQ_API_KEY}`,
+          Authorization: `Bearer ${resolvedApiKey}`,
         },
         body: JSON.stringify(requestBody),
         signal: controller.signal,
@@ -145,6 +148,7 @@ export async function callStructuredAgent<T>(params: {
   schema: z.ZodType<T>;
   transport?: LLMTransport;
   maxAttempts?: number;
+  apiKey?: string;
 }): Promise<T> {
   const transport = params.transport || defaultGroqTransport;
   const maxAttempts = params.maxAttempts ?? 2;
@@ -160,6 +164,7 @@ export async function callStructuredAgent<T>(params: {
       const rawText = await transport({
         systemPrompt: params.systemPrompt,
         userPrompt: promptWithRepair,
+        apiKey: params.apiKey,
       });
 
       const jsonText = extractJsonString(rawText);
