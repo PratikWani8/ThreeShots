@@ -19,6 +19,8 @@
 
 ThreeShots is an AI multi-agent event intelligence and operations platform. Instead of relying on a single-prompt chatbot, ThreeShots orchestrates three specialized agents - **Mastermind**, **Workhorse**, and **Devil's Advocate** - through structured Zod-validated JSON contracts, deterministic backend verification, and bounded correction loops.
 
+<img src="assets/landingpage.png" alt="landing page" width="100%">
+
 ---
 
 ## Architecture Overview
