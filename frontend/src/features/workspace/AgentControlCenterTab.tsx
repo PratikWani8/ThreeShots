@@ -9,6 +9,7 @@ import {
   MarkerType,
   Handle,
   Position,
+  useNodesState,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import {
@@ -19,6 +20,7 @@ import {
   ChevronDown,
   ChevronRight,
   AlertCircle,
+  CheckCircle2,
   RefreshCw,
 } from 'lucide-react';
 import { apiRequest, ApiError } from '../../services/api';
@@ -44,7 +46,7 @@ function AgentFlowNode({ data }: { data: AgentNodeData }) {
 
   return (
     <div
-      className={`w-64 rounded-md border bg-[#13161B] p-3.5 text-left transition-colors ${
+      className={`w-64 cursor-grab rounded-md border bg-[#13161B] p-3.5 text-left transition-colors active:cursor-grabbing ${
         active
           ? 'border-[#8AA4FF]'
           : data.status === 'failed'
@@ -133,6 +135,23 @@ export function AgentControlCenterTab({
     },
   });
 
+  const acceptManualReviewMutation = useMutation({
+    mutationFn: () =>
+      apiRequest<{ event: EventItem }>(`/api/events/${event._id}/verification/accept`, {
+        method: 'POST',
+      }),
+    onMutate: () => {
+      setRunError(null);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['event', event._id] });
+      queryClient.invalidateQueries({ queryKey: ['event', event._id, 'agents'] });
+    },
+    onError: (err) => {
+      setRunError(err instanceof ApiError ? err.message : 'Failed to accept manual review');
+    },
+  });
+
   // Trigger autorun once when navigated from Create Event
   useEffect(() => {
     if (autorun && !autorunStartedRef.current && event.status === 'draft') {
@@ -209,56 +228,74 @@ export function AgentControlCenterTab({
     [latest]
   );
 
-  const nodes: Node[] = useMemo(
-    () => [
-      {
-        id: 'mastermind',
-        type: 'agentNode',
-        position: { x: 20, y: 80 },
-        data: {
-          title: 'Mastermind',
-          role: 'Strategic Planner',
-          status: getEffectiveStatus('mastermind'),
-          durationMs: latest?.mastermind?.durationMs || 0,
-          cycle: latest?.mastermind?.cycleNumber || 0,
-          summary: getSummary('mastermind', 'Awaiting event constraints to generate task DAG.'),
-          icon: 'mm',
-        },
+  const nodeDataMap = useMemo<Record<AgentType, AgentNodeData>>(
+    () => ({
+      mastermind: {
+        title: 'Mastermind',
+        role: 'Strategic Planner',
+        status: getEffectiveStatus('mastermind'),
+        durationMs: latest?.mastermind?.durationMs || 0,
+        cycle: latest?.mastermind?.cycleNumber || 0,
+        summary: getSummary('mastermind', 'Awaiting event constraints to generate task DAG.'),
+        icon: 'mm',
       },
-      {
-        id: 'workhorse',
-        type: 'agentNode',
-        position: { x: 340, y: 80 },
-        data: {
-          title: 'Workhorse',
-          role: 'Execution Specialist',
-          status: getEffectiveStatus('workhorse'),
-          durationMs: latest?.workhorse?.durationMs || 0,
-          cycle: latest?.workhorse?.cycleNumber || 0,
-          summary: getSummary('workhorse', 'Converts task strategy into timed schedule & budget.'),
-          icon: 'wh',
-        },
+      workhorse: {
+        title: 'Workhorse',
+        role: 'Execution Specialist',
+        status: getEffectiveStatus('workhorse'),
+        durationMs: latest?.workhorse?.durationMs || 0,
+        cycle: latest?.workhorse?.cycleNumber || 0,
+        summary: getSummary('workhorse', 'Converts task strategy into timed schedule & budget.'),
+        icon: 'wh',
       },
-      {
-        id: 'devils_advocate',
-        type: 'agentNode',
-        position: { x: 660, y: 80 },
-        data: {
-          title: "Devil's Advocate",
-          role: 'Independent Auditor',
-          status: getEffectiveStatus('devils_advocate'),
-          durationMs: latest?.devils_advocate?.durationMs || 0,
-          cycle: latest?.devils_advocate?.cycleNumber || 0,
-          summary: getSummary(
-            'devils_advocate',
-            'Audits schedules, budget ceilings & operational risks.'
-          ),
-          icon: 'da',
-        },
+      devils_advocate: {
+        title: "Devil's Advocate",
+        role: 'Independent Auditor',
+        status: getEffectiveStatus('devils_advocate'),
+        durationMs: latest?.devils_advocate?.durationMs || 0,
+        cycle: latest?.devils_advocate?.cycleNumber || 0,
+        summary: getSummary(
+          'devils_advocate',
+          'Audits schedules, budget ceilings & operational risks.'
+        ),
+        icon: 'da',
       },
-    ],
+    }),
     [latest, getEffectiveStatus, getSummary]
   );
+
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([
+    {
+      id: 'mastermind',
+      type: 'agentNode',
+      position: { x: 20, y: 80 },
+      draggable: true,
+      data: nodeDataMap.mastermind,
+    },
+    {
+      id: 'workhorse',
+      type: 'agentNode',
+      position: { x: 400, y: 80 },
+      draggable: true,
+      data: nodeDataMap.workhorse,
+    },
+    {
+      id: 'devils_advocate',
+      type: 'agentNode',
+      position: { x: 780, y: 80 },
+      draggable: true,
+      data: nodeDataMap.devils_advocate,
+    },
+  ]);
+
+  useEffect(() => {
+    setNodes((prev) =>
+      prev.map((node) => {
+        const nextData = nodeDataMap[node.id as AgentType];
+        return nextData ? { ...node, data: nextData } : node;
+      })
+    );
+  }, [nodeDataMap, setNodes]);
 
   const edges: Edge[] = useMemo(() => {
     const base: Edge[] = [
@@ -323,24 +360,37 @@ export function AgentControlCenterTab({
           </p>
         </div>
 
-        <button
-          type="button"
-          disabled={isPlanning}
-          onClick={() => triggerPlan()}
-          className="inline-flex shrink-0 items-center gap-2 rounded bg-[#8AA4FF] px-4 py-2 text-xs font-semibold text-[#08090B] hover:bg-[#9FB4FF] disabled:opacity-60"
-        >
-          {isPlanning ? (
-            <>
-              <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-              Orchestrating...
-            </>
-          ) : (
-            <>
-              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-              {executions.length > 0 ? 'Re-run Multi-Agent Planning' : 'Start AI Planning'}
-            </>
+        <div className="flex flex-wrap items-center gap-2">
+          {event.verificationStatus === 'requires_manual_review' && (
+            <button
+              type="button"
+              disabled={acceptManualReviewMutation.isPending || isPlanning}
+              onClick={() => acceptManualReviewMutation.mutate()}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded border border-[#55C995]/40 bg-[#55C995]/15 px-3.5 py-2 text-xs font-semibold text-[#55C995] hover:bg-[#55C995]/25 disabled:opacity-60"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              {acceptManualReviewMutation.isPending ? 'Accepting...' : 'Accept Manual Review'}
+            </button>
           )}
-        </button>
+          <button
+            type="button"
+            disabled={isPlanning}
+            onClick={() => triggerPlan()}
+            className="inline-flex shrink-0 items-center gap-2 rounded bg-[#8AA4FF] px-4 py-2 text-xs font-semibold text-[#08090B] hover:bg-[#9FB4FF] disabled:opacity-60"
+          >
+            {isPlanning ? (
+              <>
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                Orchestrating...
+              </>
+            ) : (
+              <>
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                {executions.length > 0 ? 'Re-run Multi-Agent Planning' : 'Start AI Planning'}
+              </>
+            )}
+          </button>
+        </div>
       </div>
 
       {runError && (
@@ -378,12 +428,18 @@ export function AgentControlCenterTab({
         <ReactFlow
           nodes={nodes}
           edges={edges}
+          onNodesChange={onNodesChange}
           nodeTypes={nodeTypes}
+          nodesDraggable
+          panOnDrag
+          zoomOnScroll
+          minZoom={0.4}
+          maxZoom={1.8}
           fitView
           proOptions={{ hideAttribution: true }}
         >
           <Background color="#191D23" gap={18} />
-          <Controls />
+          <Controls position="bottom-left" />
         </ReactFlow>
       </div>
 
