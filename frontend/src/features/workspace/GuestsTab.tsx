@@ -99,7 +99,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
       </div>
 
       {/* QR Check-In Validator Bar */}
-      <div className="rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="rounded-md border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <form
             onSubmit={(e) => {
@@ -108,18 +108,18 @@ export function GuestsTab({ event }: { event: EventItem }) {
             }}
             className="flex flex-1 items-center gap-2"
           >
-            <ScanLine className="h-4 w-4 text-[#8AA4FF]" />
+            <ScanLine className="h-4 w-4 text-accent" />
             <input
               aria-label="QR Invitation ID"
               value={scanCode}
               onChange={(e) => setScanCode(e.target.value)}
               placeholder="Scan or paste QR Invitation ID (e.g. TS-DEMO-ANANYA01)"
-              className="w-full max-w-md rounded border border-[#252A32] bg-[#08090B] px-3 py-1.5 font-mono text-xs"
+              className="w-full max-w-md rounded border border-border bg-inputBg px-3 py-1.5 font-mono text-xs"
             />
             <button
               type="submit"
               disabled={checkInMutation.isPending}
-              className="rounded bg-[#55C995] px-3 py-1.5 text-xs font-semibold text-[#08090B]"
+              className="rounded bg-success px-3 py-1.5 text-xs font-semibold text-successFg"
             >
               Verify &amp; Check In
             </button>
@@ -128,7 +128,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
           <button
             type="button"
             onClick={() => setShowAdd(true)}
-            className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B]"
+            className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-semibold text-accentFg hover:bg-accentHover"
           >
             <Plus className="h-3.5 w-3.5" />
             Add Guest
@@ -141,8 +141,8 @@ export function GuestsTab({ event }: { event: EventItem }) {
             aria-live="polite"
             className={`mt-3 flex items-center gap-2 rounded border px-3 py-2 text-xs ${
               checkInMsg.tone === 'success'
-                ? 'border-[#55C995]/30 bg-[#55C995]/10 text-[#55C995]'
-                : 'border-[#EF7777]/30 bg-[#EF7777]/10 text-[#EF7777]'
+                ? 'border-success/30 bg-success/10 text-success'
+                : 'border-danger/30 bg-danger/10 text-danger'
             }`}
           >
             {checkInMsg.tone === 'success' ? (
@@ -162,9 +162,9 @@ export function GuestsTab({ event }: { event: EventItem }) {
           description="Add guests to generate unique QR invitations and track dietary/accessibility requirements."
         />
       ) : (
-        <div className="overflow-x-auto rounded-md border border-[#252A32] bg-[#13161B]">
+        <div className="overflow-x-auto rounded-md border border-border bg-card shadow-card">
           <table className="w-full text-left text-xs">
-            <thead className="border-b border-[#252A32] bg-[#0D0F12] text-[11px] uppercase text-[#8D96A5]">
+            <thead className="border-b border-border bg-sidebar text-[11px] uppercase text-mutedText">
               <tr>
                 <th scope="col" className="px-4 py-2.5">
                   Guest
@@ -189,14 +189,14 @@ export function GuestsTab({ event }: { event: EventItem }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#252A32]">
+            <tbody className="divide-y divide-border">
               {guests.map((g) => (
                 <tr key={g._id}>
                   <td className="px-4 py-3">
-                    <div className="font-medium text-[#F5F5F5]">{g.name}</div>
-                    <div className="text-[11px] text-[#8D96A5]">{g.email}</div>
+                    <div className="font-medium text-primaryText">{g.name}</div>
+                    <div className="text-[11px] text-mutedText">{g.email}</div>
                   </td>
-                  <td className="px-4 py-3 text-[#9299A4]">{g.group}</td>
+                  <td className="px-4 py-3 text-secondaryText">{g.group}</td>
                   <td className="px-4 py-3">
                     <select
                       aria-label={`RSVP status for ${g.name}`}
@@ -207,7 +207,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
                           rsvpStatus: e.target.value as GuestItem['rsvpStatus'],
                         })
                       }
-                      className="rounded border border-[#252A32] bg-[#08090B] px-2 py-1 text-xs"
+                      className="rounded border border-border bg-inputBg px-2 py-1 text-xs"
                     >
                       <option value="invited">invited</option>
                       <option value="confirmed">confirmed</option>
@@ -215,12 +215,12 @@ export function GuestsTab({ event }: { event: EventItem }) {
                       <option value="declined">declined</option>
                     </select>
                   </td>
-                  <td className="px-4 py-3 text-[11px] text-[#9299A4]">
+                  <td className="px-4 py-3 text-[11px] text-secondaryText">
                     {[g.dietaryRequirements, g.accessibilityRequirements]
                       .filter(Boolean)
                       .join(' · ') || 'None'}
                   </td>
-                  <td className="px-4 py-3 font-mono text-[11px] text-[#8AA4FF]">
+                  <td className="px-4 py-3 font-mono text-[11px] text-accentText">
                     {g.invitationId}
                   </td>
                   <td className="px-4 py-3">
@@ -233,7 +233,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
                     <button
                       type="button"
                       onClick={() => setQrGuest(g)}
-                      className="inline-flex items-center gap-1 rounded border border-[#252A32] bg-[#191D23] px-2 py-1 text-[11px] hover:border-[#8AA4FF]"
+                      className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2 py-1 text-[11px] hover:border-accent"
                     >
                       <QrCode className="h-3.5 w-3.5" />
                       Pass
@@ -264,7 +264,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
             placeholder="Full name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <input
             aria-label="Guest email address"
@@ -273,41 +273,41 @@ export function GuestsTab({ event }: { event: EventItem }) {
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <input
             aria-label="Guest group"
             placeholder="Group (VIP, Speakers, General, Crew)"
             value={group}
             onChange={(e) => setGroup(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <input
             aria-label="Dietary requirements"
             placeholder="Dietary requirements"
             value={dietary}
             onChange={(e) => setDietary(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <input
             aria-label="Accessibility requirements"
             placeholder="Accessibility requirements"
             value={accessibility}
             onChange={(e) => setAccessibility(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setShowAdd(false)}
-              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+              className="rounded border border-border px-3 py-1.5 text-secondaryText"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={addMutation.isPending}
-              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+              className="rounded bg-accent px-4 py-1.5 font-semibold text-accentFg hover:bg-accentHover"
             >
               Create Invitation
             </button>
@@ -324,11 +324,11 @@ export function GuestsTab({ event }: { event: EventItem }) {
       >
         {qrGuest && (
           <div className="text-center">
-            <h3 id="qr-pass-title" className="text-sm font-semibold text-[#F5F5F5]">
+            <h3 id="qr-pass-title" className="text-sm font-semibold text-primaryText">
               {qrGuest.name}
             </h3>
-            <div className="mt-0.5 text-[#9299A4]">{event.name}</div>
-            <div className="my-4 inline-block rounded bg-white p-3">
+            <div className="mt-0.5 text-secondaryText">{event.name}</div>
+            <div className="my-4 inline-block rounded border border-border bg-white p-3">
               <QRCodeSVG
                 value={qrGuest.invitationId}
                 size={160}
@@ -336,7 +336,7 @@ export function GuestsTab({ event }: { event: EventItem }) {
                 aria-label={`QR invitation code for ${qrGuest.name}: ${qrGuest.invitationId}`}
               />
             </div>
-            <div className="font-mono text-xs text-[#8AA4FF]">{qrGuest.invitationId}</div>
+            <div className="font-mono text-xs text-accentText">{qrGuest.invitationId}</div>
             <div className="mt-4 flex justify-center gap-2">
               <button
                 type="button"
@@ -344,14 +344,14 @@ export function GuestsTab({ event }: { event: EventItem }) {
                   checkInMutation.mutate(qrGuest.invitationId);
                   setQrGuest(null);
                 }}
-                className="rounded bg-[#55C995] px-3 py-1.5 font-semibold text-[#08090B]"
+                className="rounded bg-success px-3 py-1.5 font-semibold text-successFg"
               >
                 Check In Now
               </button>
               <button
                 type="button"
                 onClick={() => setQrGuest(null)}
-                className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+                className="rounded border border-border px-3 py-1.5 text-secondaryText"
               >
                 Close
               </button>
