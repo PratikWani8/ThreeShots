@@ -79,12 +79,12 @@ export function VendorsTab({ event }: { event: EventItem }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-[#252A32] bg-[#13161B] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-card p-4 shadow-card">
         <div>
           <h2 className="text-sm font-semibold">Vendor Quote Intelligence</h2>
-          <p className="mt-0.5 text-xs text-[#9299A4]">
+          <p className="mt-0.5 text-xs text-secondaryText">
             Compare user-verified vendor quotes. Selected quotes total:{' '}
-            <span className="font-mono text-[#F5F5F5]">
+            <span className="font-mono text-primaryText">
               {formatCurrency(selectedTotal, event.currency)}
             </span>
           </p>
@@ -92,7 +92,7 @@ export function VendorsTab({ event }: { event: EventItem }) {
         <button
           type="button"
           onClick={() => setShowAdd(true)}
-          className="inline-flex items-center gap-1.5 rounded bg-[#8AA4FF] px-3 py-1.5 text-xs font-semibold text-[#08090B]"
+          className="inline-flex items-center gap-1.5 rounded bg-accent px-3 py-1.5 text-xs font-semibold text-accentFg hover:bg-accentHover"
         >
           <Plus className="h-3.5 w-3.5" />
           Add Vendor Quote
@@ -110,14 +110,14 @@ export function VendorsTab({ event }: { event: EventItem }) {
           {vendors.map((v) => (
             <div
               key={v._id}
-              className={`rounded-md border p-4 text-xs ${
-                v.selected ? 'border-[#55C995]/50 bg-[#13161B]' : 'border-[#252A32] bg-[#13161B]'
+              className={`rounded-md border bg-card p-4 text-xs shadow-card ${
+                v.selected ? 'border-success/50' : 'border-border'
               }`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <div className="text-[11px] text-[#8AA4FF]">{v.category}</div>
-                  <div className="mt-0.5 text-sm font-semibold text-[#F5F5F5]">{v.name}</div>
+                  <div className="text-[11px] text-accentText">{v.category}</div>
+                  <div className="mt-0.5 text-sm font-semibold text-primaryText">{v.name}</div>
                 </div>
                 <StatusBadge
                   label={v.availability}
@@ -131,18 +131,18 @@ export function VendorsTab({ event }: { event: EventItem }) {
                 />
               </div>
 
-              <div className="mt-3 font-mono text-lg font-semibold text-[#F5F5F5]">
+              <div className="mt-3 font-mono text-lg font-semibold text-primaryText">
                 {formatCurrency(v.quotedPrice, v.currency)}
               </div>
 
-              <div className="mt-2 space-y-1 text-[11px] text-[#9299A4]">
+              <div className="mt-2 space-y-1 text-[11px] text-secondaryText">
                 {v.contact?.person && <div>Contact: {v.contact.person}</div>}
                 {v.contact?.phone && <div>Phone: {v.contact.phone}</div>}
                 {v.contact?.email && <div>Email: {v.contact.email}</div>}
-                {v.notes && <p className="pt-1 text-[#8D96A5]">{v.notes}</p>}
+                {v.notes && <p className="pt-1 text-mutedText">{v.notes}</p>}
               </div>
 
-              <div className="mt-4 flex items-center justify-between border-t border-[#252A32] pt-3">
+              <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
                 <button
                   type="button"
                   onClick={() =>
@@ -150,8 +150,8 @@ export function VendorsTab({ event }: { event: EventItem }) {
                   }
                   className={`inline-flex items-center gap-1 rounded px-2.5 py-1 text-[11px] font-medium ${
                     v.selected
-                      ? 'bg-[#55C995]/20 text-[#55C995]'
-                      : 'border border-[#252A32] bg-[#191D23] text-[#F5F5F5]'
+                      ? 'bg-success/20 text-success'
+                      : 'border border-border bg-surface text-primaryText'
                   }`}
                 >
                   <Check className="h-3 w-3" />
@@ -161,7 +161,7 @@ export function VendorsTab({ event }: { event: EventItem }) {
                   type="button"
                   aria-label={`Remove vendor ${v.name}`}
                   onClick={() => deleteMutation.mutate(v._id)}
-                  className="text-[#8D96A5] hover:text-[#EF7777]"
+                  className="text-mutedText hover:text-danger"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -188,14 +188,14 @@ export function VendorsTab({ event }: { event: EventItem }) {
             placeholder="Vendor business name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <div className="grid grid-cols-2 gap-3">
             <select
               aria-label="Vendor category"
               value={category}
               onChange={(e) => setCategory(e.target.value as typeof category)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              className="rounded border border-border bg-inputBg px-2 py-2"
             >
               {VENDOR_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -211,7 +211,7 @@ export function VendorsTab({ event }: { event: EventItem }) {
               placeholder={`Quote (${event.currency})`}
               value={quotedPrice}
               onChange={(e) => setQuotedPrice(e.target.value)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2 font-mono"
+              className="rounded border border-border bg-inputBg px-3 py-2 font-mono"
             />
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -220,13 +220,13 @@ export function VendorsTab({ event }: { event: EventItem }) {
               placeholder="Contact person"
               value={person}
               onChange={(e) => setPerson(e.target.value)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="rounded border border-border bg-inputBg px-3 py-2"
             />
             <select
               aria-label="Vendor availability"
               value={availability}
               onChange={(e) => setAvailability(e.target.value as VendorItem['availability'])}
-              className="rounded border border-[#252A32] bg-[#08090B] px-2 py-2"
+              className="rounded border border-border bg-inputBg px-2 py-2"
             >
               <option value="available">available</option>
               <option value="tentative">tentative</option>
@@ -240,14 +240,14 @@ export function VendorsTab({ event }: { event: EventItem }) {
               placeholder="Phone"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="rounded border border-border bg-inputBg px-3 py-2"
             />
             <input
               aria-label="Vendor email"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+              className="rounded border border-border bg-inputBg px-3 py-2"
             />
           </div>
           <textarea
@@ -256,20 +256,20 @@ export function VendorsTab({ event }: { event: EventItem }) {
             placeholder="Quote scope & inclusions"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            className="w-full rounded border border-[#252A32] bg-[#08090B] px-3 py-2"
+            className="w-full rounded border border-border bg-inputBg px-3 py-2"
           />
           <div className="flex justify-end gap-2 pt-2">
             <button
               type="button"
               onClick={() => setShowAdd(false)}
-              className="rounded border border-[#252A32] px-3 py-1.5 text-[#9299A4]"
+              className="rounded border border-border px-3 py-1.5 text-secondaryText"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={createMutation.isPending}
-              className="rounded bg-[#8AA4FF] px-4 py-1.5 font-semibold text-[#08090B]"
+              className="rounded bg-accent px-4 py-1.5 font-semibold text-accentFg hover:bg-accentHover"
             >
               Save Quote
             </button>
