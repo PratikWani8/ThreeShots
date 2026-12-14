@@ -10,6 +10,20 @@ export const ELEMENT_COLORS: Record<VenueLayoutElement['type'], string> = {
   equipment: '#7C8594',
 };
 
+export const ELEMENT_COLORS_LIGHT: Record<VenueLayoutElement['type'], string> = {
+  stage: '#C8785D',
+  seating: '#2E7D5B',
+  entrance: '#292824',
+  exit: '#6D6860',
+  emergency_exit: '#B84A44',
+  food_counter: '#B57B1C',
+  equipment: '#858078',
+};
+
+export function getElementColors(isDark: boolean): Record<VenueLayoutElement['type'], string> {
+  return isDark ? ELEMENT_COLORS : ELEMENT_COLORS_LIGHT;
+}
+
 export const ELEMENT_DEFAULTS: Record<
   VenueLayoutElement['type'],
   { width: number; depth: number; capacity?: number }
