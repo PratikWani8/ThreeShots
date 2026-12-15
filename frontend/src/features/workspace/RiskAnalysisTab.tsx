@@ -14,10 +14,13 @@ interface WeatherResponse {
     retrievedAt: string;
     locationResolved?: string;
     eventDate: string;
+    isHistoricalBaseline?: boolean;
+    baselineDate?: string;
     summary?: string;
     temperatureMaxC?: number;
     temperatureMinC?: number;
     precipitationProbability?: number;
+    precipitationMm?: number;
     windSpeedMaxKmh?: number;
     risks: string[];
     recommendations: string[];
@@ -96,7 +99,10 @@ export function RiskAnalysisTab({ event }: { event: EventItem }) {
             <div className="rounded border border-border bg-surface p-3">
               <div className="text-mutedText">Rain / Wind</div>
               <div className="mt-1 font-mono text-primaryText">
-                {wx.precipitationProbability}% rain · {wx.windSpeedMaxKmh} km/h
+                {wx.precipitationProbability !== undefined
+                  ? `${wx.precipitationProbability}% rain`
+                  : `${wx.precipitationMm ?? 0} mm rain`}{' '}
+                · {wx.windSpeedMaxKmh} km/h
               </div>
             </div>
             <div className="rounded border border-border bg-surface p-3">
