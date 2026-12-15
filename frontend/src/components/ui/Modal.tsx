@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef } from 'react';
 
 export function Modal({
@@ -14,23 +15,32 @@ export function Modal({
   children: React.ReactNode;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
+
     const prevFocused = document.activeElement as HTMLElement | null;
+
     containerRef.current?.focus();
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        onCloseRef.current();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
+
+    window.addEventListener('keydown', handleKeyDown);
+
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', handleKeyDown);
       prevFocused?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
