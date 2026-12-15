@@ -14,15 +14,11 @@
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-13161B?style=flat-square&logo=nodedotjs&logoColor=55C995)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.21-13161B?style=flat-square&logo=express&logoColor=F5F5F5)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-13161B?style=flat-square&logo=mongodb&logoColor=55C995)](https://www.mongodb.com/)
-[![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-13161B?style=flat-square&logo=socketdotio&logoColor=F5F5F5)](https://socket.io/)
-[![Zod](https://img.shields.io/badge/Zod-v4_Schemas-13161B?style=flat-square&logo=zod&logoColor=8AA4FF)](https://zod.dev/)
-[![JWT](https://img.shields.io/badge/Auth-JWT_%2B_Bcrypt-13161B?style=flat-square&logo=jsonwebtokens&logoColor=E6B85C)](docs/AUTHENTICATION.md)
 [![Groq AI](https://img.shields.io/badge/AI-Groq_Structured_JSON-13161B?style=flat-square&logo=openai&logoColor=E6B85C)](https://groq.com/)
 [![Open-Meteo](https://img.shields.io/badge/Weather-Open--Meteo-13161B?style=flat-square&logo=icloud&logoColor=8AA4FF)](https://open-meteo.com/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-13161B?style=flat-square&logo=docker&logoColor=8AA4FF)](docs/DEPLOYMENT.md)
 [![Kubernetes](https://img.shields.io/badge/Kubernetes-Kustomize-13161B?style=flat-square&logo=kubernetes&logoColor=8AA4FF)](docs/KUBERNETES.md)
 [![Vitest](https://img.shields.io/badge/Tested_with-Vitest_%2B_axe--core-13161B?style=flat-square&logo=vitest&logoColor=55C995)](docs/TESTING.md)
-[![ESLint](https://img.shields.io/badge/Lint-ESLint_%2B_Prettier-13161B?style=flat-square&logo=eslint&logoColor=8AA4FF)](docs/TESTING.md)
 [![Docs](https://img.shields.io/badge/Docs-Complete_Suite-13161B?style=flat-square&logo=readthedocs&logoColor=55C995)](docs/README.md)
 
 </div>
