@@ -548,6 +548,39 @@ describe('Security, Authorization, Socket.IO & Workspace Endpoints', () => {
     expect(okWx.precipitationProbability).toBe(70);
     expect(okWx.risks.length).toBeGreaterThan(0);
 
+    // Beyond 16-day forecast horizon (HTTP 400) falls back to real Open-Meteo Archive baseline
+    const fetchArchive = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            results: [{ latitude: 18.52, longitude: 73.85, name: 'Pune', country: 'India' }],
+          }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(new Response('Out of range', { status: 400 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            daily: {
+              weathercode: [1],
+              temperature_2m_max: [28],
+              temperature_2m_min: [15],
+              precipitation_sum: [0],
+              windspeed_10m_max: [12],
+            },
+          }),
+          { status: 200 }
+        )
+      );
+    vi.stubGlobal('fetch', fetchArchive);
+    const baselineWx = await getWeatherForecast('Pune', '2026-12-31T00:00:00Z');
+    expect(baselineWx.available).toBe(true);
+    expect(baselineWx.isHistoricalBaseline).toBe(true);
+    expect(baselineWx.baselineDate).toBe('2025-12-31');
+    expect(baselineWx.provider).toBe('Open-Meteo Archive');
+
     // Unreachable provider returns available: false
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('Network offline')));
     const offlineWx = await getWeatherForecast('Bengaluru', '2026-12-12T00:00:00Z');
