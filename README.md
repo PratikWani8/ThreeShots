@@ -92,7 +92,7 @@ ThreeShots/
 │   │   ├── models/          # Mongoose schemas & indexes (12 collections incl. RevokedToken)
 │   │   ├── orchestration/   # Deterministic validators & 3-cycle orchestration engine
 │   │   ├── routes/          # REST API endpoints (auth, dashboard, events, workspace, admin)
-│   │   ├── scripts/         # Database seed script (Demo Admin & Demo Organizer)
+│   │   ├── scripts/         # Database seed script
 │   │   ├── services/        # Auth service & Open-Meteo weather contingency service
 │   │   ├── sockets/         # Authenticated Socket.IO event rooms
 │   │   ├── utils/           # Redacting logger & activity logger
@@ -125,36 +125,14 @@ ThreeShots/
 
 Create `backend/.env` from `backend/.env.example`:
 
-```env
-PORT=5000
-MONGODB_URI=mongodb://127.0.0.1:27017/threeshots
-JWT_SECRET=replace_with_a_strong_64_char_secret_key_for_development
-GROQ_API_KEY=your_groq_api_key_here
-GROQ_PLANNING_API_KEY=
-GROQ_MODEL=openai/gpt-oss-120b
-FRONTEND_URL=http://localhost:5173
-NODE_ENV=development
-ENABLE_DEMO_LOGIN=true
-DEMO_ADMIN_PASSWORD=DemoAdmin@2026!
-DEMO_ORGANIZER_PASSWORD=DemoOrganizer@2026!
-```
-
 Create `frontend/.env` (optional for custom API origin):
 
-```env
-VITE_API_URL=http://localhost:5000
-```
-
-### 3. Install, Seed & Run Locally
+### 3. Install & Run Locally
 
 ```bash
 # Install dependencies
 cd backend && npm install
 cd ../frontend && npm install
-
-# Seed demo accounts & sample event data (from backend/)
-cd ../backend
-npm run seed
 
 # Start backend dev server (http://localhost:5000)
 npm run dev
@@ -163,13 +141,6 @@ npm run dev
 cd frontend
 npm run dev
 ```
-
-#### Seeded Local Development Demo Accounts
-
-When `ENABLE_DEMO_LOGIN=true` (default in non-production), the **Quick Login** buttons on `/login` authenticate via `POST /api/auth/demo-login` or standard `POST /api/auth/login` with:
-
-- **Demo Admin**: `admin@threeshots.demo` / `DemoAdmin@2026!`
-- **Demo Event Organizer**: `organizer@threeshots.demo` / `DemoOrganizer@2026!`
 
 ---
 
@@ -184,8 +155,6 @@ cp .env.docker.example .env.docker
 # 2. Build and start MongoDB, Backend API, and Nginx Frontend (http://localhost:8080)
 docker compose --env-file .env.docker up -d --build
 
-# 3. Optional: seed demo accounts in the running backend container (requires ENABLE_DEMO_LOGIN=true)
-docker compose exec backend node dist/scripts/seed.js
 ```
 
 ---
@@ -226,4 +195,3 @@ npm run test:coverage
 | **Simulations** | `POST /api/events/:id/simulations`, `GET /api/events/:id/simulations`, `GET /api/events/:id/simulations/:simulationId`, `POST /api/events/:id/simulations/:simulationId/apply` |
 | **Vendors & Guests** | `GET/POST /api/events/:id/vendors`, `PATCH/DELETE /api/events/:id/vendors/:vendorId`, `GET/POST /api/events/:id/guests`, `POST /api/events/:id/guests/check-in` |
 | **Reports** | `GET /api/events/:id/reports`, `POST /api/events/:id/reports/generate`, `POST /api/events/:id/post-event` |
-| **Admin** | `GET /api/admin/overview`, `PATCH /api/admin/users/:userId/role` |
