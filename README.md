@@ -8,35 +8,61 @@
 
 [![React](https://img.shields.io/badge/React-18.3-13161B?style=flat-square&logo=react&logoColor=8AA4FF)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-13161B?style=flat-square&logo=typescript&logoColor=8AA4FF)](https://www.typescriptlang.org/)
-[![Node.js](https://img.shields.io/badge/Express-4.21-13161B?style=flat-square&logo=express&logoColor=F5F5F5)](https://expressjs.com/)
+[![Vite](https://img.shields.io/badge/Vite-6.0-13161B?style=flat-square&logo=vite&logoColor=E6B85C)](https://vite.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-13161B?style=flat-square&logo=tailwindcss&logoColor=8AA4FF)](https://tailwindcss.com/)
+[![Three.js](https://img.shields.io/badge/Three.js-R3F_3D-13161B?style=flat-square&logo=threedotjs&logoColor=F5F5F5)](https://threejs.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-13161B?style=flat-square&logo=nodedotjs&logoColor=55C995)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-4.21-13161B?style=flat-square&logo=express&logoColor=F5F5F5)](https://expressjs.com/)
 [![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-13161B?style=flat-square&logo=mongodb&logoColor=55C995)](https://www.mongodb.com/)
 [![Socket.IO](https://img.shields.io/badge/Socket.IO-4.8-13161B?style=flat-square&logo=socketdotio&logoColor=F5F5F5)](https://socket.io/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.4-13161B?style=flat-square&logo=tailwindcss&logoColor=8AA4FF)](https://tailwindcss.com/)
-[![Groq AI](https://img.shields.io/badge/Orchestration-Groq_Structured_JSON-13161B?style=flat-square&logo=openai&logoColor=E6B85C)](https://groq.com/)
-[![Docker](https://img.shields.io/badge/Docker-Containerization-13161B?style=flat-square&logo=docker&logoColor=8AA4FF)](https://www.docker.com/)
-[![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-13161B?style=flat-square&logo=kubernetes&logoColor=8AA4FF)](https://kubernetes.io/)
-[![Vitest](https://img.shields.io/badge/Tested_with-Vitest_%2B_axe--core-13161B?style=flat-square&logo=vitest&logoColor=55C995)](https://vitest.dev/)
+[![Zod](https://img.shields.io/badge/Zod-v4_Schemas-13161B?style=flat-square&logo=zod&logoColor=8AA4FF)](https://zod.dev/)
+[![JWT](https://img.shields.io/badge/Auth-JWT_%2B_Bcrypt-13161B?style=flat-square&logo=jsonwebtokens&logoColor=E6B85C)](docs/AUTHENTICATION.md)
+[![Groq AI](https://img.shields.io/badge/AI-Groq_Structured_JSON-13161B?style=flat-square&logo=openai&logoColor=E6B85C)](https://groq.com/)
+[![Open-Meteo](https://img.shields.io/badge/Weather-Open--Meteo-13161B?style=flat-square&logo=icloud&logoColor=8AA4FF)](https://open-meteo.com/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-13161B?style=flat-square&logo=docker&logoColor=8AA4FF)](docs/DEPLOYMENT.md)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-Kustomize-13161B?style=flat-square&logo=kubernetes&logoColor=8AA4FF)](docs/KUBERNETES.md)
+[![Vitest](https://img.shields.io/badge/Tested_with-Vitest_%2B_axe--core-13161B?style=flat-square&logo=vitest&logoColor=55C995)](docs/TESTING.md)
+[![ESLint](https://img.shields.io/badge/Lint-ESLint_%2B_Prettier-13161B?style=flat-square&logo=eslint&logoColor=8AA4FF)](docs/TESTING.md)
+[![Docs](https://img.shields.io/badge/Docs-Complete_Suite-13161B?style=flat-square&logo=readthedocs&logoColor=55C995)](docs/README.md)
 
 </div>
 
-ThreeShots is an AI multi-agent event intelligence and operations platform. Instead of relying on a single-prompt chatbot, ThreeShots orchestrates three specialized agents - **Mastermind**, **Workhorse**, and **Devil's Advocate** - through structured Zod-validated JSON contracts, deterministic backend verification, and bounded correction loops.
+---
 
-<img src="assets/landingpage.png" alt="landing page" width="100%">
+**ThreeShots** is an AI multi-agent event intelligence and operations platform built for real-world event execution. Instead of relying on a single-turn LLM prompt or static checklist, ThreeShots coordinates three specialized server-side agents **Mastermind**, **Workhorse**, and **Devil's Advocate** through Zod-validated JSON contracts, deterministic backend verification, and bounded correction loops.
+
+<img src="assets/landingpage.png" alt="ThreeShots Landing Page" width="100%">
 
 ---
 
-## Architecture Overview
+## Table of Contents
+
+- [Multi-Agent Architecture](#multi-agent-architecture)
+- [Core Platform Modules](#core-platform-modules)
+- [Security & Access Control](#security--access-control)
+- [Technology Stack](#technology-stack)
+- [Repository Structure](#repository-structure)
+- [Getting Started](#getting-started)
+- [Docker & Kubernetes Deployment](#docker--kubernetes-deployment)
+- [Verification & Testing](#verification--testing)
+- [Documentation Index (`docs/`)](#documentation-index-docs)
+
+---
+
+## Multi-Agent Architecture
+
+ThreeShots separates planning, execution, and auditing into three independent agents inside `backend/src/agents/` and `backend/src/orchestration/`, guarded by an atomic MongoDB lock (`verificationStatus !== 'in_progress'`) so concurrent duplicate runs are blocked with `409 Conflict`.
 
 ```mermaid
 flowchart LR
-    U[Organizer Brief] --> MM[Mastermind\nStrategic Planner]
-    MM -->|Validated Task DAG| WH[Workhorse\nExecution Specialist]
-    WH -->|Schedule + 11-Category Budget| DV[Deterministic Validator\nDAG · Resource Overlaps · Budget Ceiling]
-    DV -->|Audit Findings| DA[Devil's Advocate\nIndependent Auditor]
-    DA -->|Approved + Deterministic Pass| V[(Verified Event Plan)]
-    DA -->|Issues Found · Cycle <= 3| WH
-    DA -->|Structural Task Gaps · Cycle <= 3| MM
-    DA -->|Cycle > 3 Unresolved| MR[Requires Manual Review]
+    U["Organizer Brief"] --> MM["Mastermind\nStrategic Planner"]
+    MM -->|"Validated Task DAG"| WH["Workhorse\nExecution Specialist"]
+    WH -->|"Schedule + 11-Category Budget"| DV["Deterministic Validator\nDAG · Resource Overlaps · Budget Ceiling"]
+    DV -->|"Audit Findings"| DA["Devil's Advocate\nIndependent Auditor"]
+    DA -->|"Approved + Deterministic Pass"| V[("Verified Event Plan")]
+    DA -->|"Issues Found · Cycle <= 3"| WH
+    DA -->|"Structural Task Gaps · Cycle <= 3"| MM
+    DA -->|"Cycle > 3 Unresolved"| MR["Requires Manual Review"]
 ```
 
 ### Agent Separation of Duties
@@ -47,35 +73,58 @@ flowchart LR
 | **Workhorse** | Execution Specialist | Converts Mastermind's strategy into timed event-day and preparation schedules, exclusive-resource assignments, actionable checklists, and 11-category budget allocations capped by `totalBudget`. |
 | **Devil's Advocate** | Independent Auditor | Audits the complete plan alongside deterministic backend checks. Flags schedule overlaps, budget breaches, capacity mismatches, and operational risks; routes corrections back up to 3 cycles. |
 
-### Deterministic Guardrails
+### Deterministic Guardrails & Quota Isolation
 
-- **Task Graph Integrity**: DFS cycle detection and dependency existence verification (`validateTaskGraph`).
-- **Exclusive-Resource Scheduling**: Exact minute-level overlap detection across activities sharing exclusive resources (`validateSchedule`).
-- **Financial Ceiling Enforcement**: Server-side summation across all 11 categories (`Venue`, `Catering`, `Decoration`, `Sound and lighting`, `Photography`, `Marketing`, `Transportation`, `Staff`, `Equipment`, `Miscellaneous`, `Emergency reserve`) with explicit provenance (`user_provided`, `verified_external`, `ai_estimate`).
-- **Non-Bypassable Verification**: Even if an LLM auditor outputs `approved`, the backend overrides the verdict to `changes_requested` if deterministic checks fail. Plans exceeding 3 correction cycles are marked `requires_manual_review`.
+- **Task Graph Integrity (`validateTaskGraph`)**: 3-color DFS cycle detection, self-dependency rejection, and missing dependency verification.
+- **Exclusive-Resource Scheduling (`validateSchedule`)**: Minute-level overlap detection across same-date activities sharing exclusive resources, plus event-window bounds checking (`[startTime, endTime]`).
+- **Financial Ceiling Enforcement (`validateBudgetAllocations`)**: Server-side summation across all 11 categories (`Venue`, `Catering`, `Decoration`, `Sound and lighting`, `Photography`, `Marketing`, `Transportation`, `Staff`, `Equipment`, `Miscellaneous`, `Emergency reserve`) with explicit provenance (`user_provided`, `verified_external`, `ai_estimate`).
+- **Non-Bypassable Verification**: Even if an LLM auditor returns `approved`, the backend overrides the verdict to `changes_requested` if deterministic checks fail. Plans unresolved after `3` cycles move to `requires_manual_review` for explicit organizer sign-off (`POST /api/events/:id/verification/accept`).
+- **Dedicated Planning Key**: Multi-agent planning (`Mastermind`, `Workhorse`, `Devil's Advocate`) uses `GROQ_PLANNING_API_KEY` (falling back to `GROQ_API_KEY`), while other AI features (`layoutOptimizer`) use `GROQ_API_KEY`.
+
+For deeper details, see [System Architecture](docs/SYSTEM_ARCHITECTURE.md) and [Data Flow](docs/DATA_FLOW.md).
 
 ---
 
-## Core Modules
+## Core Platform Modules
 
-- **Live Agent Control Center**: Interactive React Flow (`@xyflow/react`) orchestration graph with real-time Socket.IO room updates, cycle counters, backward correction arcs, and expandable execution logs.
-- **Intelligent Scheduling Engine**: FullCalendar (`dayGrid`, `timeGrid`, `listWeek`) timeline with preparation tasks, activity editing, and deterministic conflict revalidation.
-- **Dynamic Budget Optimizer**: Recharts analytics, actual expense logging, and approval-gated rebalancing proposals when allocations exceed target budgets.
-- **What-If Simulation Lab**: Isolated scenario modeling (guest surges, budget cuts, venue changes) with side-by-side deltas and explicit **Approve & Apply** promotion.
-- **Event Venue Digital Twin**: React Three Fiber 3D venue preview and 2D SVG floor-plan editor with **drag-and-drop element placement and repositioning**, snap-to-grid (`0.5m`), keyboard arrow nudging, and planning-level crowd density and pathway blockage alerts.
-- **Predictive Risk & Weather Contingency**: 5×5 probability/impact risk matrix populated by Devil's Advocate audits plus live Open-Meteo geocoding and weather forecasts (with explicit unavailable states when offline or outside forecast horizons).
-- **Guest Management & QR Check-In**: Guest directory, dietary/accessibility tracking, unique QR invitation passes (`qrcode.react`), and backend check-in validation preventing duplicate entries.
-- **Vendor Intelligence & Reporting**: Manual vendor quote comparison, 10-section `jsPDF` verification report export, CSV exports (formula-injection sanitized), and post-event planned-vs-actual analytics.
-- **Platform Admin Console**: Role-protected administrative overview of registered users, event counts, and agent execution telemetry.
+- **Interactive 3D Hero Landing Page**: Editorial landing page (`LandingPage.tsx`) featuring typewriter copy, desktop mouse-scrubbed hero video, event-type selection pills, and a rigged 3D humanoid robot (`InteractiveRobot.tsx`) whose `Head` bone tracks the cursor on desktop (`>= 768px`).
+- **Live Agent Control Center**: Draggable React Flow (`@xyflow/react`) orchestration graph with left-side zoom/lock controls, real-time Socket.IO room updates (`event:<id>`), cycle counters, expandable execution logs, and **Accept Manual Review** sign-off.
+- **Intelligent Scheduling Engine**: FullCalendar (`dayGrid`, `timeGrid`, `listWeek`) timeline with preparation tasks, inline activity editing, and deterministic conflict revalidation.
+- **Dynamic Budget Optimizer**: Recharts analytics, itemized expense logging, and human-approved rebalancing proposals (`POST /api/events/:id/budget/optimize`) across flexible categories.
+- **Task Checklist & Dependencies**: Mastermind dependency-linked tasks (`T1..Tn`), manual tasks (`M-*`), and Workhorse toggleable execution steps.
+- **What-If Simulation Lab**: Isolated scenario modeling (guest surges, budget cuts, venue/date changes) with side-by-side deltas and single-use **Approve & Apply** promotion.
+- **Event Venue Digital Twin**: 2D SVG drag-and-drop floor-plan editor (`0.5m` grid snapping, keyboard arrow nudging, overlap & crowd-density alerts), React Three Fiber 3D preview, and **Optimize with AI** (`POST /api/events/:id/layout/optimize`) with deterministic overlap/capacity sanitization.
+- **Predictive Risk & Weather Contingency**: 5×5 probability/impact risk matrix plus live Open-Meteo geocoding, 16-day forecasts, and Open-Meteo Archive historical climate baselines for events further ahead.
+- **Guest Management & QR Check-In**: Guest registry, dietary/accessibility notes, unique QR passes (`TS-<EVENT5>-<HEX8>` via `qrcode.react`), and duplicate-blocked check-in (`409 Conflict`).
+- **Vendor Tracking & Reporting**: 7-category vendor quote tracker, multi-section `jsPDF` verification reports, formula-injection-sanitized CSV exports, and post-event planned-vs-actual analytics.
+- **Platform Admin Console**: Role-protected `/admin` view of registered users, event counts, and system-wide agent execution metrics.
+
+See [Features](docs/FEATURES.md) for implementation status across every capability.
+
+---
+
+## Security & Access Control
+
+- **Authentication & Revocation**: `bcryptjs` (`12` rounds), `HS256` JWTs (`24h` expiry, `jti` UUID), and MongoDB TTL-backed `RevokedToken` enforcement across both REST and Socket.IO handshakes.
+- **IDOR & Ownership Isolation**: `verifyEventOwnership` validates ObjectIds and enforces `event.ownerId === req.user.id` on every `/api/events/:id/*` endpoint and Socket.IO room join.
+- **Input & Export Hardening**: `helmet`, `cors` allowlist (`FRONTEND_URL`), `express.json({ limit: '2mb' })`, recursive `sanitizeInput` (stripping `$`, `.`, `__proto__`, `constructor`, `prototype`), Zod runtime validation, tiered `express-rate-limit` rules, and CSV/PDF sanitization.
+
+See [Security](docs/SECURITY.md) and [Authentication](docs/AUTHENTICATION.md) for the complete security audit.
 
 ---
 
 ## Technology Stack
 
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, Framer Motion, TanStack Query, React Hook Form, Zod v4, Recharts, React Flow, FullCalendar, React Three Fiber + Drei, jsPDF, `qrcode.react`, Socket.IO Client.
-- **Backend**: Node.js, Express, TypeScript, MongoDB, Mongoose 9, Socket.IO, JWT (`HS256` + `RevokedToken` revocation), `bcryptjs`, Zod v4, Helmet, `express-rate-limit`.
-- **AI & External Services**: Groq Chat Completions API, Open-Meteo API.
-- **Testing & Quality**: Vitest, Supertest, `mongodb-memory-server`, React Testing Library, `axe-core`, ESLint, Prettier.
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18.3, TypeScript 5.7, Vite 6.0, Tailwind CSS 3.4, Framer Motion 11, TanStack Query 5, React Hook Form + Zod v4, FullCalendar 6, React Flow 12, Recharts 2, Three.js + React Three Fiber + Drei, jsPDF + `jspdf-autotable`, `qrcode.react`, `socket.io-client` |
+| **Backend** | Node.js 20+, Express 4.21, TypeScript 5.7, Socket.IO 4.8, Zod v4, `jsonwebtoken`, `bcryptjs`, `helmet`, `cors`, `express-rate-limit`, `date-fns` |
+| **Database** | MongoDB 7, Mongoose 9 (12 collections with compound & TTL indexes) |
+| **AI & External APIs** | Groq Chat Completions API (`GROQ_MODEL`, default `openai/gpt-oss-120b`), Open-Meteo Geocoding, Forecast & Archive APIs |
+| **Testing & Quality** | Vitest, Supertest, `mongodb-memory-server`, React Testing Library, `jsdom`, `axe-core`, ESLint (`jsx-a11y`), Prettier |
+| **Infrastructure** | Docker, Docker Compose, Nginx 1.27 Alpine, Kubernetes + Kustomize (`k8s/`) |
+
+See [Tech Stack](docs/TECH_STACK.md) for exact versions and module usage.
 
 ---
 
@@ -85,30 +134,36 @@ flowchart LR
 ThreeShots/
 ├── assets/                  # Branding and documentation media
 ├── backend/
+│   ├── Dockerfile           # Multi-stage non-root Node 20 production image
 │   ├── src/
-│   │   ├── agents/          # Mastermind, Workhorse, Devil's Advocate & Groq client
-│   │   ├── config/          # Environment validation (Zod) & MongoDB connection
+│   │   ├── agents/          # Mastermind, Workhorse, Devil's Advocate, layoutOptimizer, groqClient
+│   │   ├── config/          # Zod-validated env config & MongoDB connection
 │   │   ├── middleware/      # JWT auth, RBAC, event ownership, sanitization, rate limiting
-│   │   ├── models/          # Mongoose schemas & indexes (12 collections incl. RevokedToken)
-│   │   ├── orchestration/   # Deterministic validators & 3-cycle orchestration engine
-│   │   ├── routes/          # REST API endpoints (auth, dashboard, events, workspace, admin)
-│   │   ├── scripts/         # Database seed script
+│   │   ├── models/          # 12 Mongoose schemas & indexes (incl. RevokedToken)
+│   │   ├── orchestration/   # Deterministic validators, 3-cycle orchestrator, simulation runner
+│   │   ├── routes/          # REST API endpoints (auth, dashboard, events, workspace/*, admin)
 │   │   ├── services/        # Auth service & Open-Meteo weather contingency service
-│   │   ├── sockets/         # Authenticated Socket.IO event rooms
-│   │   ├── utils/           # Redacting logger & activity logger
+│   │   ├── sockets/         # Authenticated Socket.IO event:<id> rooms
+│   │   ├── utils/           # Structured logger & activity logger
 │   │   └── validators/      # Zod request & structured AI output schemas
-│   └── tests/               # Integration, security, and orchestration test suites
-└── frontend/
-    ├── public/              # Static assets including ts_logo.png
-    └── src/
-        ├── components/      # Shared UI primitives (BrandLogo, Modal, StatusBadge) & guards
-        ├── features/        # 11 Event Workspace tab modules + Digital Twin geometry utils
-        ├── hooks/           # Authentication context, session hook, and debounce hook
-        ├── layouts/         # Responsive collapsible operations shell
-        ├── pages/           # Landing, Auth, Dashboard, Create Event, Workspace, Admin
-        ├── services/        # Typed API client & Socket.IO singleton
-        ├── types/           # TypeScript domain interfaces
-        └── utils/           # Currency, date, and sanitized CSV/PDF export helpers
+│   └── tests/               # Integration, security, and multi-agent orchestration tests
+├── docs/                    # Complete technical documentation suite (18 guides)
+├── frontend/
+│   ├── Dockerfile           # Multi-stage Vite build + Nginx 1.27 Alpine image
+│   ├── nginx.conf           # SPA fallback + /api/ & /socket.io/ reverse proxy
+│   ├── public/              # Static assets (ts_logo.png, models/humanoid-robot.glb)
+│   └── src/
+│       ├── components/      # InteractiveRobot, ProtectedRoute, and shared UI primitives
+│       ├── features/        # 11 Event Workspace tab modules + Digital Twin utilities
+│       ├── hooks/           # useAuth, useTheme, useDebounce
+│       ├── layouts/         # Responsive collapsible operations shell
+│       ├── pages/           # Landing, Auth, Dashboard, Create Event, Workspace, Admin
+│       ├── services/        # Typed fetch API client & Socket.IO singleton
+│       ├── test/            # RTL workflow & axe-core accessibility test suites
+│       ├── types/           # TypeScript domain interfaces
+│       └── utils/           # Currency, date, and sanitized CSV/PDF export helpers
+├── k8s/                     # Production-ready Kubernetes & Kustomize manifests
+└── docker-compose.yml       # 3-service local container stack (mongodb, backend, frontend)
 ```
 
 ---
@@ -118,14 +173,22 @@ ThreeShots/
 ### 1. Prerequisites
 
 - **Node.js** 20+ and **npm**
-- **MongoDB** (local instance or MongoDB Atlas connection string)
-- **Groq API Key** (for live multi-agent orchestration)
+- **MongoDB** 7.x (local instance or MongoDB Atlas connection string)
+- **Groq API Key** (for live multi-agent planning and AI layout optimization)
 
 ### 2. Environment Setup
 
 Create `backend/.env` from `backend/.env.example`:
 
-Create `frontend/.env` (optional for custom API origin):
+```bash
+cp backend/.env.example backend/.env
+```
+
+Create `frontend/.env` from `frontend/.env.example` (optional when using default `http://localhost:5000` in dev):
+
+```bash
+cp frontend/.env.example frontend/.env
+```
 
 ### 3. Install & Run Locally
 
@@ -134,28 +197,43 @@ Create `frontend/.env` (optional for custom API origin):
 cd backend && npm install
 cd ../frontend && npm install
 
-# Start backend dev server (http://localhost:5000)
+# Terminal 1 - Start backend dev server (http://localhost:5000)
+cd backend
 npm run dev
 
-# In a second terminal, start frontend dev server (http://localhost:5173)
+# Terminal 2 - Start frontend dev server (http://localhost:5173)
 cd frontend
 npm run dev
 ```
 
+For full setup details and production build commands, see [Installation Guide](docs/INSTALLATION.md).
+
 ---
 
-## Docker & Production Deployment
+## Docker & Kubernetes Deployment
 
-ThreeShots ships with multi-stage production Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`), Nginx reverse-proxy configuration (`frontend/nginx.conf` for `/api/` and `/socket.io/` WebSockets), and `docker-compose.yml` (`mongodb`, `backend`, `frontend`).
+### Docker Compose
+
+ThreeShots includes multi-stage Dockerfiles (`backend/Dockerfile`, `frontend/Dockerfile`), Nginx reverse-proxy config (`frontend/nginx.conf`), and `docker-compose.yml` (`mongodb`, `backend`, `frontend`):
 
 ```bash
-# 1. Create Docker env file from template and set a strong >=32-char JWT_SECRET + Groq keys
+# 1. Create Docker env file and set a strong >=32-char JWT_SECRET + Groq API keys
 cp .env.docker.example .env.docker
 
 # 2. Build and start MongoDB, Backend API, and Nginx Frontend (http://localhost:8080)
 docker compose --env-file .env.docker up -d --build
-
 ```
+
+### Kubernetes (`k8s/`)
+
+Kustomize manifests live in `k8s/` with Namespace, ConfigMap, Secrets template, MongoDB PVC + Deployment, non-root Backend Deployment, Frontend Deployment, NGINX Ingress, and HPAs:
+
+```bash
+kubectl apply -k k8s/
+kubectl get pods -n threeshots
+```
+
+See [Deployment Guide](docs/DEPLOYMENT.md) and [Kubernetes Guide](docs/KUBERNETES.md) for image loading, TLS, Ingress, HPA, and production checklists.
 
 ---
 
@@ -179,19 +257,31 @@ npm run build
 npm run test:coverage
 ```
 
+See [Testing Guide](docs/TESTING.md) for test boundaries and suite breakdowns.
+
 ---
 
-## API Overview
+## Documentation Index (`docs/`)
 
-| Group | Endpoints |
-| :--- | :--- |
-| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `POST /api/auth/demo-login`, `POST /api/auth/logout`, `GET /api/auth/me` |
-| **Dashboard** | `GET /api/dashboard/overview`, `GET /api/dashboard/activity` |
-| **Events** | `POST /api/events`, `GET /api/events`, `GET /api/events/:id`, `PATCH /api/events/:id`, `DELETE /api/events/:id` |
-| **Orchestration** | `POST /api/events/:id/plan`, `GET /api/events/:id/agents`, `GET /api/events/:id/executions`, `GET /api/events/:id/verification` |
-| **Schedule** | `GET /api/events/:id/schedule`, `PATCH /api/events/:id/schedule`, `PATCH /api/events/:id/checklist/:stepId`, `POST /api/events/:id/schedule/validate` |
-| **Budget** | `GET /api/events/:id/budget`, `PATCH /api/events/:id/budget`, `POST /api/events/:id/budget/optimize`, `POST /api/events/:id/expenses` |
-| **Tasks & Risks** | `GET/POST /api/events/:id/tasks`, `PATCH /api/events/:id/tasks/:taskId`, `GET /api/events/:id/risks`, `PATCH /api/events/:id/risks/:riskId`, `GET /api/events/:id/weather` |
-| **Simulations** | `POST /api/events/:id/simulations`, `GET /api/events/:id/simulations`, `GET /api/events/:id/simulations/:simulationId`, `POST /api/events/:id/simulations/:simulationId/apply` |
-| **Vendors & Guests** | `GET/POST /api/events/:id/vendors`, `PATCH/DELETE /api/events/:id/vendors/:vendorId`, `GET/POST /api/events/:id/guests`, `POST /api/events/:id/guests/check-in` |
-| **Reports** | `GET /api/events/:id/reports`, `POST /api/events/:id/reports/generate`, `POST /api/events/:id/post-event` |
+Start with **[docs/README.md](docs/README.md)** for the guided developer reading order, or jump directly to any topic:
+
+| Category | Document | Description |
+| :--- | :--- | :--- |
+| **Index** | [docs/README.md](docs/README.md) | Central documentation hub and reading order |
+| **Overview** | [docs/PROJECT_OVERVIEW.md](docs/PROJECT_OVERVIEW.md) | Problem statement, objectives, scope, and limitations |
+| **Features** | [docs/FEATURES.md](docs/FEATURES.md) | Complete feature catalog with implementation statuses |
+| **Architecture** | [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md) | 3-tier & multi-agent architecture with Mermaid diagrams |
+| **Data Flow** | [docs/DATA_FLOW.md](docs/DATA_FLOW.md) | Request, Socket.IO orchestration, simulation, and layout flows |
+| **Tech Stack** | [docs/TECH_STACK.md](docs/TECH_STACK.md) | Verified frameworks, libraries, and versions |
+| **Database** | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | All 12 Mongoose schemas, indexes, and ER diagram |
+| **API** | [docs/API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) | REST API endpoints, auth rules, and payload examples |
+| **Frontend** | [docs/FRONTEND_DOCUMENTATION.md](docs/FRONTEND_DOCUMENTATION.md) | React routing, TanStack Query, 11 workspace tabs, and theming |
+| **Backend** | [docs/BACKEND_DOCUMENTATION.md](docs/BACKEND_DOCUMENTATION.md) | Express layers, Groq client, orchestrator, and validators |
+| **Auth** | [docs/AUTHENTICATION.md](docs/AUTHENTICATION.md) | Registration, `HS256` JWT, `RevokedToken` logout, and RBAC |
+| **Security** | [docs/SECURITY.md](docs/SECURITY.md) | Implemented security controls and production recommendations |
+| **Installation** | [docs/INSTALLATION.md](docs/INSTALLATION.md) | Local environment setup and production build commands |
+| **Testing** | [docs/TESTING.md](docs/TESTING.md) | Vitest, Supertest, `mongodb-memory-server`, and `axe-core` |
+| **Deployment** | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Docker Compose, Kubernetes overview, and PaaS guidance |
+| **Kubernetes** | [docs/KUBERNETES.md](docs/KUBERNETES.md) | Full Kustomize, Ingress, HPA, PVC, and rollback runbook |
+| **Troubleshooting** | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Fixes for startup, MongoDB, auth, CORS, and Groq AI errors |
+| **Changelog** | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Verified repository changes and security updates |
