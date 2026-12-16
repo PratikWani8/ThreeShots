@@ -13,9 +13,9 @@
   --ts-border-hover: 211 205 193; /* #D3CDC1 */
   --ts-primary-text: 41 40 36; /* #292824 */
   --ts-secondary-text: 109 104 96; /* #6D6860 - readable warm gray */
-  --ts-muted-text: 133 128 120; /* #858078 */
-  --ts-accent: 200 120 93; /* #C8785D */
-  --ts-accent-hover: 184 103 77; /* #B8674D */
+  --ts-muted-text: 105 100 92; /* #69645C - WCAG AA >= 4.5:1 on light canvas */
+  --ts-accent: 176 92 64; /* #B05C40 - WCAG AA >= 4.5:1 with white accentFg */
+  --ts-accent-hover: 156 78 52; /* #9C4E34 */
   --ts-accent-text: 168 88 61; /* #A8583D */
   --ts-accent-fg: 255 255 255; /* #FFFFFF */
   --ts-success: 46 125 91; /* #2E7D5B */
