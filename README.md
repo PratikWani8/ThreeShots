@@ -193,6 +193,11 @@ cp frontend/.env.example frontend/.env
 cd backend && npm install
 cd ../frontend && npm install
 
+# Start both backend and frontend together (Windows)
+.\start-all.ps1   # PowerShell
+start-all.bat     # Command Prompt
+
+# Or start each service manually in separate terminals:
 # Terminal 1 - Start backend dev server (http://localhost:5000)
 cd backend
 npm run dev
