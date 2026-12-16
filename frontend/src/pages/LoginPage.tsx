@@ -4,6 +4,7 @@ import { Eye, EyeOff, ShieldCheck, CalendarCheck2, AlertCircle } from 'lucide-re
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { ApiError } from '../services/api';
 
 function resolveSafeRedirect(state: unknown, defaultRoute: string): string {
@@ -24,6 +25,11 @@ function resolveSafeRedirect(state: unknown, defaultRoute: string): string {
 }
 
 export function LoginPage() {
+  usePageMeta({
+    title: 'Sign In · ThreeShots',
+    description: 'Sign in to your ThreeShots AI multi-agent event operations workspace.',
+    noIndex: true,
+  });
   const { login, quickLogin } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
