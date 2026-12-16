@@ -15,7 +15,8 @@ import { AppLayout } from '../layouts/AppLayout';
 import { MetricCard } from '../components/ui/MetricCard';
 import { StatusBadge, getVerificationTone } from '../components/ui/StatusBadge';
 import { EmptyState } from '../components/ui/EmptyState';
-import { apiRequest } from '../services/api';
+import { ErrorView } from '../components/ErrorView';
+import { apiRequest, classifyErrorKind } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
 import { ActivityLogItem, EventItem, TaskItem } from '../types';
 import { formatCurrency, formatDateShort, formatDateTimeShort } from '../utils/format';
@@ -113,9 +114,11 @@ export function DashboardPage() {
             ))}
           </div>
         ) : overviewQuery.isError ? (
-          <div className="rounded-md border border-danger/30 bg-danger/10 p-4 text-xs text-danger">
-            Failed to load dashboard overview. Verify backend connectivity and try again.
-          </div>
+          <ErrorView
+            compact
+            kind={classifyErrorKind(overviewQuery.error)}
+            onRetry={() => overviewQuery.refetch()}
+          />
         ) : (
           data && (
             <>
