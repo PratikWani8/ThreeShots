@@ -1,8 +1,7 @@
-import React, { Component, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Component, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
-import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 export interface CursorTarget {
   x: number;
@@ -59,7 +58,7 @@ function RobotLighting() {
       <pointLight position={[0, -1.6, 2.2]} intensity={2.2} distance={6} color="#8AA4FF" />
 
       {/* Local Lightformer studio environment for glossy reflections (no external HDR fetch) */}
-      <Environment resolution={256} frames={1}>
+      <Environment resolution={64} frames={1}>
         <Lightformer
           form="rect"
           intensity={2.4}
@@ -104,7 +103,7 @@ function RobotModel({
   reducedMotion: boolean;
 }) {
   const gltf = useGLTF(MODEL_PATH);
-  const clonedScene = useMemo(() => SkeletonUtils.clone(gltf.scene), [gltf.scene]);
+  const scene = gltf.scene;
 
   const rigRef = useRef<RigRefs>({
     headBone: null,
@@ -119,7 +118,7 @@ function RobotModel({
   useEffect(() => {
     let skeleton: THREE.Skeleton | null = null;
 
-    clonedScene.traverse((obj) => {
+    scene.traverse((obj) => {
       if ((obj as THREE.SkinnedMesh).isSkinnedMesh && !skeleton) {
         skeleton = (obj as THREE.SkinnedMesh).skeleton;
       }
@@ -148,7 +147,7 @@ function RobotModel({
         baseChestPosY: chestBone ? chestBone.position.y : 0,
       };
     }
-  }, [clonedScene]);
+  }, [scene]);
 
   // Maximum skeletal head rotation limits in radians
   const maxYaw = THREE.MathUtils.degToRad(24);
@@ -204,7 +203,7 @@ function RobotModel({
     }
   });
 
-  return <primitive object={clonedScene} position={[0, -0.16, 0]} scale={1.08} />;
+  return <primitive object={scene} position={[0, -0.16, 0]} scale={1.08} />;
 }
 
 function RobotLoader() {
@@ -243,7 +242,7 @@ export function InteractiveRobot({
       <RobotErrorBoundary onError={() => setFailed(true)}>
         <Suspense fallback={<RobotLoader />}>
           <Canvas
-            dpr={[1, 2]}
+            dpr={[1, 1.5]}
             camera={{ position: [0, 0.18, 3.15], fov: 38 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
             onCreated={({ gl }) => {
