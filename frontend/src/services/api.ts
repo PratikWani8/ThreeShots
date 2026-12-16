@@ -29,12 +29,37 @@ export function clearStoredToken(): void {
 export class ApiError extends Error {
   status: number;
   details?: unknown;
+  isNetworkError: boolean;
 
-  constructor(message: string, status: number, details?: unknown) {
+  constructor(message: string, status: number, details?: unknown, isNetworkError = false) {
     super(message);
     this.status = status;
     this.details = details;
+    this.isNetworkError = isNetworkError;
   }
+}
+
+export type ClassifiedErrorKind =
+  | 'not_found'
+  | 'server_error'
+  | 'forbidden'
+  | 'unauthorized'
+  | 'service_unavailable'
+  | 'network_error';
+
+export function classifyErrorKind(err: unknown): ClassifiedErrorKind {
+  if (err instanceof ApiError) {
+    if (err.isNetworkError || err.status === 0) return 'network_error';
+    if (err.status === 401) return 'unauthorized';
+    if (err.status === 403) return 'forbidden';
+    if (err.status === 404 || err.status === 400) return 'not_found';
+    if (err.status === 503) return 'service_unavailable';
+    return 'server_error';
+  }
+  if (err instanceof TypeError) {
+    return 'network_error';
+  }
+  return 'server_error';
 }
 
 export async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -48,10 +73,20 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}): Pr
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...options,
-    headers,
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch {
+    throw new ApiError(
+      'Unable to reach the ThreeShots server. Check your connection and try again.',
+      0,
+      undefined,
+      true
+    );
+  }
 
   const payload = await res.json().catch(() => ({}));
 
