@@ -633,7 +633,7 @@ export function LandingPage() {
         </section>
 
         {/* Specialized Agents */}
-        <section id="agents" className="border-b border-border px-4 py-20 sm:px-6">
+        <section id="agents" className="cv-auto border-b border-border px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <div className="max-w-xl">
               <div className="font-mono text-xs uppercase tracking-wider text-accentText">
@@ -703,7 +703,7 @@ export function LandingPage() {
         </section>
 
         {/* Orchestration Architecture */}
-        <section id="orchestration" className="border-b border-border px-4 py-20 sm:px-6">
+        <section id="orchestration" className="cv-auto border-b border-border px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
               <div>
@@ -775,7 +775,7 @@ export function LandingPage() {
         </section>
 
         {/* Platform Capabilities */}
-        <section id="capabilities" className="border-b border-border px-4 py-20 sm:px-6">
+        <section id="capabilities" className="cv-auto border-b border-border px-4 py-20 sm:px-6">
           <div className="mx-auto max-w-5xl">
             <div className="max-w-xl">
               <div className="font-mono text-xs uppercase tracking-wider text-accentText">
