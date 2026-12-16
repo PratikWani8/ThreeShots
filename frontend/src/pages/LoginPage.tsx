@@ -1,14 +1,32 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ShieldCheck, CalendarCheck2, AlertCircle } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/api';
 
+function resolveSafeRedirect(state: unknown, defaultRoute: string): string {
+  const candidate =
+    state && typeof state === 'object' && 'from' in state
+      ? (state as { from?: unknown }).from
+      : undefined;
+  if (
+    typeof candidate === 'string' &&
+    candidate.startsWith('/') &&
+    !candidate.startsWith('//') &&
+    candidate !== '/login' &&
+    candidate !== '/register'
+  ) {
+    return candidate;
+  }
+  return defaultRoute;
+}
+
 export function LoginPage() {
   const { login, quickLogin } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +42,8 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(email, password, remember);
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+      const fallback = user.role === 'admin' ? '/admin' : '/dashboard';
+      navigate(resolveSafeRedirect(location.state, fallback), { replace: true });
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Unable to sign in');
     } finally {
@@ -37,7 +56,8 @@ export function LoginPage() {
     setQuickLoading(role);
     try {
       const user = await quickLogin(role);
-      navigate(user.role === 'admin' ? '/admin' : '/dashboard');
+      const fallback = user.role === 'admin' ? '/admin' : '/dashboard';
+      navigate(resolveSafeRedirect(location.state, fallback), { replace: true });
     } catch (err) {
       setError(
         err instanceof ApiError
