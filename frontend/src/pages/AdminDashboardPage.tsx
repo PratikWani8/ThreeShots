@@ -5,7 +5,8 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGri
 import { AppLayout } from '../layouts/AppLayout';
 import { MetricCard } from '../components/ui/MetricCard';
 import { StatusBadge } from '../components/ui/StatusBadge';
-import { apiRequest } from '../services/api';
+import { ErrorView } from '../components/ErrorView';
+import { apiRequest, classifyErrorKind } from '../services/api';
 import { getChartColors, useTheme } from '../hooks/useTheme';
 import { ActivityLogItem } from '../types';
 import { formatDateShort, formatDateTimeShort } from '../utils/format';
@@ -89,12 +90,11 @@ export function AdminDashboardPage() {
             <span className="sr-only">Loading administrative analytics...</span>
           </div>
         ) : adminQuery.isError ? (
-          <div
-            role="alert"
-            className="rounded-md border border-danger/30 bg-danger/10 p-4 text-xs text-danger"
-          >
-            Failed to load administrative analytics.
-          </div>
+          <ErrorView
+            compact
+            kind={classifyErrorKind(adminQuery.error)}
+            onRetry={() => adminQuery.refetch()}
+          />
         ) : (
           data && (
             <>
