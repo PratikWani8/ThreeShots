@@ -139,7 +139,7 @@ export function LoginPage() {
                 onChange={(e) => setRemember(e.target.checked)}
                 className="h-3.5 w-3.5 rounded border-border bg-inputBg"
               />
-              Remember session
+              Remember Me
             </label>
 
             <button
