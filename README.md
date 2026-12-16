@@ -27,7 +27,7 @@
 
 **ThreeShots** is an AI multi-agent event intelligence and operations platform built for real-world event execution. Instead of relying on a single-turn LLM prompt or static checklist, ThreeShots coordinates three specialized server-side agents **Mastermind**, **Workhorse**, and **Devil's Advocate** through Zod-validated JSON contracts, deterministic backend verification, and bounded correction loops.
 
-<img src="assets/landingpage.png" alt="ThreeShots Landing Page" width="100%">
+![ThreeShots](./assets/threeshots_product_video.gif)
 
 ---
 
