@@ -18,6 +18,7 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { ErrorView } from '../components/ErrorView';
 import { apiRequest, classifyErrorKind } from '../services/api';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { ActivityLogItem, EventItem, TaskItem } from '../types';
 import { formatCurrency, formatDateShort, formatDateTimeShort } from '../utils/format';
 
@@ -49,6 +50,11 @@ interface DashboardOverviewResponse {
 }
 
 export function DashboardPage() {
+  usePageMeta({
+    title: 'Operations Dashboard · ThreeShots',
+    description: 'Private organizer operations dashboard.',
+    noIndex: true,
+  });
   const { user } = useAuth();
 
   const overviewQuery = useQuery({
