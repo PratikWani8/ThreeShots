@@ -107,7 +107,21 @@ This idempotently creates/updates:
 
 ## 6. Running the Application
 
-### Option A: Run Services Independently (Development)
+### Option A: Start Both Services Together (Windows)
+
+From the repository root, run the included launcher script:
+
+```powershell
+# PowerShell
+.\start-all.ps1
+```
+
+```cmd
+:: Command Prompt
+start-all.bat
+```
+
+### Option B: Run Services Independently (Development)
 
 **Terminal 1 — Backend (`http://localhost:5000`):**
 ```bash
@@ -123,7 +137,7 @@ npm run dev
 
 Verify backend health at `http://localhost:5000/api/health`.
 
-### Option B: Run the Complete Stack with Docker Compose
+### Option C: Run the Complete Stack with Docker Compose
 
 From the repository root:
 
