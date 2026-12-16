@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { ArrowLeft, ArrowRight, CheckCircle2, Cpu, AlertCircle } from 'lucide-react';
 import { AppLayout } from '../layouts/AppLayout';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { apiRequest, ApiError } from '../services/api';
 import { EventItem } from '../types';
 import { formatCurrency } from '../utils/format';
@@ -49,6 +50,11 @@ type FormValues = z.infer<typeof createEventFormSchema>;
 const STEPS = ['Basic Info', 'Requirements', 'Budget', 'Review & Launch'];
 
 export function CreateEventPage() {
+  usePageMeta({
+    title: 'Create Event · ThreeShots',
+    description: 'Create a new event for ThreeShots multi-agent planning.',
+    noIndex: true,
+  });
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);

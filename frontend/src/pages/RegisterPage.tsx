@@ -4,9 +4,15 @@ import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { ApiError } from '../services/api';
 
 export function RegisterPage() {
+  usePageMeta({
+    title: 'Create Account · ThreeShots',
+    description: 'Create a ThreeShots organizer workspace.',
+    noIndex: true,
+  });
   const { register } = useAuth();
   const navigate = useNavigate();
 

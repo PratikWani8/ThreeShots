@@ -17,6 +17,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
 import type { CursorTarget } from '../components/InteractiveRobot';
@@ -46,17 +47,24 @@ const EVENT_CATEGORIES = [
 ] as const;
 
 export function LandingPage() {
+  usePageMeta({
+    title: 'ThreeShots - Three Agents. One Perfectly Planned Event.',
+    description:
+      "ThreeShots coordinates Mastermind, Workhorse, and Devil's Advocate to decompose tasks, allocate 11-category budgets, build conflict-free schedules, and verify every constraint.",
+    canonicalPath: '/',
+  });
   const { user } = useAuth();
   const prefersReducedMotion = useReducedMotion();
 
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Typewriter headline state
-  const [typedLength, setTypedLength] = useState(() =>
-    prefersReducedMotion ? HERO_HEADLINE.length : 0
-  );
+  // Render full headline immediately for optimal LCP while preserving cursor animation
+  const [typedLength, setTypedLength] = useState(HERO_HEADLINE.length);
   const isTyping = typedLength < HERO_HEADLINE.length;
+
+  // Defer 3D WebGL robot mount until after initial paint/idle on desktop to protect FCP/LCP/TBT
+  const [robotReady, setRobotReady] = useState(false);
 
   // Background video, 3D head tracking & mouse-scrub state
   const heroRef = useRef<HTMLElement | null>(null);
@@ -81,24 +89,32 @@ export function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (prefersReducedMotion) {
-      setTypedLength(HERO_HEADLINE.length);
-      return;
-    }
-
-    setTypedLength(0);
-    const interval = window.setInterval(() => {
-      setTypedLength((prev) => {
-        if (prev >= HERO_HEADLINE.length) {
-          window.clearInterval(interval);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 34);
-
-    return () => window.clearInterval(interval);
+    setTypedLength(HERO_HEADLINE.length);
   }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setRobotReady(true);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(activate, { timeout: 900 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+    const timer = window.setTimeout(activate, 350);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   useEffect(() => {
     const evaluatePointerMode = () => {
@@ -351,7 +367,7 @@ export function LandingPage() {
                 playsInline
                 autoPlay={!isDesktopScrub && !prefersReducedMotion}
                 loop={!isDesktopScrub}
-                preload="metadata"
+                preload="none"
                 onError={() => setVideoFailed(true)}
                 className="h-full w-full object-cover opacity-55 dark:opacity-80"
               />
@@ -436,15 +452,17 @@ export function LandingPage() {
                 </motion.div>
               </div>
 
-              {/* Right Column: Interactive 3D Humanoid Robot (Desktop >= 1024px Only) */}
+              {/* Right Column: Interactive 3D Humanoid Robot (Desktop >= 1024px Only, deferred post-paint) */}
               {isDesktopHero && (
-                <div className="hidden lg:col-span-5 lg:block">
-                  <Suspense fallback={null}>
-                    <InteractiveRobot
-                      cursorRef={cursorTargetRef}
-                      reducedMotion={Boolean(prefersReducedMotion)}
-                    />
-                  </Suspense>
+                <div className="hidden min-h-[420px] lg:col-span-5 lg:block xl:min-h-[480px]">
+                  {robotReady && (
+                    <Suspense fallback={null}>
+                      <InteractiveRobot
+                        cursorRef={cursorTargetRef}
+                        reducedMotion={Boolean(prefersReducedMotion)}
+                      />
+                    </Suspense>
+                  )}
                 </div>
               )}
             </div>

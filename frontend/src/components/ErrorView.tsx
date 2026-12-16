@@ -16,6 +16,7 @@ import {
 import { BrandLogo } from './ui/BrandLogo';
 import { ThemeToggle } from './ui/ThemeToggle';
 import { useAuth } from '../hooks/useAuth';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export type ErrorKind =
   | 'not_found'
@@ -186,6 +187,12 @@ export function ErrorView({
 
   const config = ERROR_CONFIGS[kind];
   const isEventRoute = /^\/events\/[^/]+/.test(location.pathname);
+
+  usePageMeta({
+    title: `${config.code} · ${config.badge} · ThreeShots`,
+    description: config.defaultDescription,
+    noIndex: true,
+  });
 
   const resolvedTitle =
     title ||

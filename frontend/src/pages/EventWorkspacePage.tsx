@@ -8,6 +8,7 @@ import { EventItem } from '../types';
 import { StatusBadge, getVerificationTone } from '../components/ui/StatusBadge';
 import { ErrorView } from '../components/ErrorView';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 const OverviewTab = lazy(() =>
   import('../features/workspace/OverviewTab').then((m) => ({ default: m.OverviewTab }))
@@ -81,6 +82,12 @@ export function EventWorkspacePage() {
   });
 
   const event = eventQuery.data?.event;
+
+  usePageMeta({
+    title: event ? `${event.name} · ThreeShots` : 'Event Workspace · ThreeShots',
+    description: 'Private ThreeShots event operations workspace.',
+    noIndex: true,
+  });
 
   return (
     <AppLayout

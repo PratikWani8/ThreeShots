@@ -7,10 +7,13 @@ export default defineConfig({
     port: 5173,
   },
   build: {
+    target: 'es2020',
+    cssCodeSplit: true,
     rollupOptions: {
       output: {
         manualChunks: {
           'react-vendor': ['react', 'react-dom', 'react-router-dom', '@tanstack/react-query'],
+          'motion-vendor': ['framer-motion'],
           'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
           'calendar-vendor': [
             '@fullcalendar/core',

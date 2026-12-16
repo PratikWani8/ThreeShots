@@ -8,6 +8,7 @@ import { StatusBadge } from '../components/ui/StatusBadge';
 import { ErrorView } from '../components/ErrorView';
 import { apiRequest, classifyErrorKind } from '../services/api';
 import { getChartColors, useTheme } from '../hooks/useTheme';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { ActivityLogItem } from '../types';
 import { formatDateShort, formatDateTimeShort } from '../utils/format';
 
@@ -38,6 +39,11 @@ interface AdminOverviewResponse {
 }
 
 export function AdminDashboardPage() {
+  usePageMeta({
+    title: 'Admin Console · ThreeShots',
+    description: 'Platform administration console.',
+    noIndex: true,
+  });
   const queryClient = useQueryClient();
   const { isDark } = useTheme();
   const chart = getChartColors(isDark);
