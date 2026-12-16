@@ -3,9 +3,11 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { AppLayout } from '../layouts/AppLayout';
-import { apiRequest } from '../services/api';
+import { apiRequest, classifyErrorKind } from '../services/api';
 import { EventItem } from '../types';
 import { StatusBadge, getVerificationTone } from '../components/ui/StatusBadge';
+import { ErrorView } from '../components/ErrorView';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 
 const OverviewTab = lazy(() =>
   import('../features/workspace/OverviewTab').then((m) => ({ default: m.OverviewTab }))
@@ -119,12 +121,11 @@ export function EventWorkspacePage() {
           <span className="sr-only">Loading event workspace...</span>
         </div>
       ) : eventQuery.isError || !event ? (
-        <div
-          role="alert"
-          className="rounded-md border border-danger/30 bg-danger/10 p-6 text-xs text-danger"
-        >
-          Unable to load event workspace. You may not have access or the event does not exist.
-        </div>
+        <ErrorView
+          compact
+          kind={eventQuery.isError ? classifyErrorKind(eventQuery.error) : 'not_found'}
+          onRetry={() => eventQuery.refetch()}
+        />
       ) : (
         <div className="space-y-5">
           <div
@@ -155,31 +156,33 @@ export function EventWorkspacePage() {
           </div>
 
           <div role="tabpanel" aria-labelledby={`tab-${activeTab}`}>
-            <Suspense
-              fallback={
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className="h-40 animate-pulse rounded-md border border-border bg-card p-4 text-xs text-secondaryText shadow-card"
-                >
-                  Loading module...
-                </div>
-              }
-            >
-              {activeTab === 'overview' && <OverviewTab event={event} />}
-              {activeTab === 'ai-planning' && (
-                <AgentControlCenterTab event={event} autorun={autorun} />
-              )}
-              {activeTab === 'schedule' && <ScheduleTab event={event} />}
-              {activeTab === 'budget' && <BudgetTab event={event} />}
-              {activeTab === 'tasks' && <TasksTab event={event} />}
-              {activeTab === 'guests' && <GuestsTab event={event} />}
-              {activeTab === 'vendors' && <VendorsTab event={event} />}
-              {activeTab === 'risks' && <RiskAnalysisTab event={event} />}
-              {activeTab === 'simulation' && <SimulationTab event={event} />}
-              {activeTab === 'digital-twin' && <DigitalTwinTab event={event} />}
-              {activeTab === 'reports' && <ReportsTab event={event} />}
-            </Suspense>
+            <ErrorBoundary compact resetKey={`${id}-${activeTab}`}>
+              <Suspense
+                fallback={
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className="h-40 animate-pulse rounded-md border border-border bg-card p-4 text-xs text-secondaryText shadow-card"
+                  >
+                    Loading module...
+                  </div>
+                }
+              >
+                {activeTab === 'overview' && <OverviewTab event={event} />}
+                {activeTab === 'ai-planning' && (
+                  <AgentControlCenterTab event={event} autorun={autorun} />
+                )}
+                {activeTab === 'schedule' && <ScheduleTab event={event} />}
+                {activeTab === 'budget' && <BudgetTab event={event} />}
+                {activeTab === 'tasks' && <TasksTab event={event} />}
+                {activeTab === 'guests' && <GuestsTab event={event} />}
+                {activeTab === 'vendors' && <VendorsTab event={event} />}
+                {activeTab === 'risks' && <RiskAnalysisTab event={event} />}
+                {activeTab === 'simulation' && <SimulationTab event={event} />}
+                {activeTab === 'digital-twin' && <DigitalTwinTab event={event} />}
+                {activeTab === 'reports' && <ReportsTab event={event} />}
+              </Suspense>
+            </ErrorBoundary>
           </div>
         </div>
       )}
