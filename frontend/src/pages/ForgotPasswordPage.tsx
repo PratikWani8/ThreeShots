@@ -3,8 +3,14 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function ForgotPasswordPage() {
+  usePageMeta({
+    title: 'Reset Password · ThreeShots',
+    description: 'Request password reset assistance for your ThreeShots account.',
+    noIndex: true,
+  });
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
