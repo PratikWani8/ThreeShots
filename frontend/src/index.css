@@ -97,6 +97,11 @@ html.theme-transition *::after {
   }
 }
 
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
 /* Restrained scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
